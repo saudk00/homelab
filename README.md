@@ -1,48 +1,156 @@
 # homelab
 
-Production-style Kubernetes platform running on 5 Lenovo M910q mini PCs. Infrastructure is provisioned with Ansible and every workload is deployed via GitOps with Argo CD. Nothing is applied by hand.
+Production-grade Kubernetes platform running on bare metal at home. Built on Talos Linux, managed entirely through GitOps, with high-availability control plane, replicated storage, full observability, policy enforcement, and off-site disaster recovery.
+
+Every node, every app, and every config lives in this repo. If every machine died tomorrow, the whole platform can be rebuilt from Git.
 
 ## Architecture
 
 ```mermaid
-flowchart LR
-  mac[MacBook] -- Tailscale --> n1[node-1<br/>bastion]
-  n1 -- SSH + Ansible --> cp[node-2/3/4<br/>control plane]
-  n1 -- SSH + Ansible --> w[node-5<br/>worker]
-  gh[GitHub repo] -- Argo CD pulls --> cp
+flowchart TB
+    subgraph internet["Internet"]
+        gh["GitHub<br/>saudk00/homelab"]
+        cf["Cloudflare<br/>Tunnel + DNS"]
+        b2["Backblaze B2<br/>off-site backups"]
+        mac["MacBook<br/>remote admin"]
+    end
+
+    subgraph home["Home network"]
+        router["ISP router"]
+        switch["TL-SG108E managed switch"]
+
+        subgraph edge["Edge (always on)"]
+            pi["Raspberry Pi 5<br/>Pi-hole · Tailscale · Uptime Kuma"]
+        end
+
+        subgraph desk["Workstation"]
+            orion["orion<br/>Ryzen 9950X3D · RTX 5080<br/>talosctl · kubectl · k9s · Ollama"]
+        end
+
+        subgraph cluster["Talos Kubernetes cluster"]
+            subgraph cp["Control plane (HA, schedulable)"]
+                n1["node-1<br/>i7-7700T · 16GB"]
+                n2["node-2<br/>i5-7500T · 8GB"]
+                n3["node-3<br/>i5-7500T · 8GB"]
+            end
+            subgraph wk["Workers"]
+                n4["node-4<br/>i5-7500T · 8GB"]
+                n5["node-5<br/>i5-7500T · 8GB"]
+            end
+        end
+    end
+
+    router --- switch
+    switch --- pi
+    switch --- orion
+    switch --- cluster
+    mac -- "Tailscale" --> pi
+    pi -- "subnet route" --> cluster
+    orion -- "Talos + Kubernetes API" --> cluster
+    gh -- "Argo CD pulls" --> cluster
+    cf -- "outbound tunnel" --> cluster
+    cluster -- "Velero" --> b2
+    cluster -- "AI inference" --> orion
 ```
 
-| Node | OS | Role |
+## Design principles
+
+- **No SSH anywhere.** Talos is immutable and API-only. Nodes are managed with `talosctl` over mTLS.
+- **Git is the source of truth.** Argo CD pulls every change from this repo. Nothing is applied by hand except the Argo CD bootstrap.
+- **Secrets are encrypted in Git** with SOPS + age. The private key never touches the repo.
+- **Highly available by default.** 3 control planes keep etcd quorum through a node failure. Critical apps run multiple replicas spread across nodes.
+- **Zero open ports at home.** Public traffic enters through an outbound Cloudflare Tunnel. Admin access goes through Tailscale.
+- **3-2-1 backups.** Replicated volumes in-cluster, snapshots off-site to Backblaze B2.
+
+## Hardware
+
+| Machine | Role | CPU | RAM | Storage |
+|---|---|---|---|---|
+| node-1 | Control plane | i7-7700T | 16GB DDR4 | 256GB NVMe |
+| node-2 | Control plane | i5-7500T | 8GB DDR4 | 256GB NVMe |
+| node-3 | Control plane | i5-7500T | 8GB DDR4 | 256GB NVMe |
+| node-4 | Worker | i5-7500T | 8GB DDR4 | 256GB NVMe |
+| node-5 | Worker | i5-7500T | 8GB DDR4 | 256GB NVMe |
+| Raspberry Pi 5 | Edge: DNS, VPN, uptime | Cortex-A76 | 2GB | microSD |
+| orion | Admin workstation + GPU inference | Ryzen 9 9950X3D | 128GB DDR5 | 4TB NVMe |
+
+Cluster nodes are Lenovo ThinkCentre M910q mini PCs in a DeskPi RackMate T1 10" rack.
+
+## Platform stack
+
+| Layer | Tool | Purpose |
 |---|---|---|
-| node-1 | Omarchy (Arch) | Bastion, admin, Ansible control node |
-| node-2/3/4 | Ubuntu Server 26.04 | HA control plane (kubeadm, kube-vip) |
-| node-5 | Ubuntu Server 26.04 | Worker |
+| OS | Talos Linux | Immutable, minimal, API-managed Kubernetes OS |
+| Networking | Cilium + Hubble | eBPF networking, network policies, Gateway API, flow visibility |
+| GitOps | Argo CD | Continuous sync of this repo to the cluster |
+| Storage | Longhorn | Replicated block storage across nodes |
+| Database | CloudNativePG | HA Postgres with automated failover |
+| Certificates | cert-manager | Automated TLS via Let's Encrypt |
+| Metrics | Prometheus + Alertmanager | Metrics collection and alerting |
+| Dashboards | Grafana | Visualization for metrics, logs, and traces |
+| Logs | Loki + Alloy | Centralized log aggregation |
+| Policy | Kyverno | Admission control and policy enforcement |
+| Vulnerabilities | Trivy Operator | Continuous image and config scanning |
+| Backups | Velero | Cluster backups to Backblaze B2 |
+| Ingress | Cloudflare Tunnel | Public access with zero open ports |
+| Ad blocking | Pi-hole + AdGuard Home | Network-wide DNS ad blocking, 3 instances |
+| CI | GitHub Actions + ARC | Self-hosted runners on the cluster |
+| Dependencies | Renovate | Automated version update PRs |
 
-## Stack
+## Node layout
 
-- **Provisioning:** Ansible, kubeadm, containerd
-- **Networking:** Cilium (CNI, LoadBalancer IPAM, Gateway API)
-- **GitOps:** Argo CD, External Secrets
-- **Observability:** Prometheus, Grafana, Loki, Tempo, OpenTelemetry
-- **Security:** Kyverno, Trivy Operator, Tailscale (zero open ports)
-- **Storage:** Longhorn, CloudNativePG, Velero
-- **CI:** GitHub Actions (yamllint, ansible-lint)
+| Node | Runs |
+|---|---|
+| node-1 | Control plane, etcd, Prometheus, Argo CD |
+| node-2 | Control plane, etcd, Grafana, Alertmanager, cert-manager, Kyverno |
+| node-3 | Control plane, etcd, Loki, Postgres primary, AdGuard replica |
+| node-4 | Resume site, Homepage, cloudflared, Actions runners, AdGuard replica |
+| node-5 | AI agents, Postgres replica, Velero, Trivy Operator |
+| All nodes | Cilium, Longhorn, node-exporter, Alloy |
+| Raspberry Pi 5 | Pi-hole (primary DNS), Tailscale subnet router, Uptime Kuma |
+| orion | Ollama on RTX 5080 (external GPU service), cluster admin tooling |
 
-## Repo layout
+Placement is enforced with node labels, affinity, and anti-affinity rules.
+
+## Repository structure
 
 ```
-ansible/       node provisioning (roles, playbooks, inventory)
-kubernetes/    GitOps manifests synced by Argo CD
-docs/adr/      architecture decision records
+homelab/
+├── talos/                  # Talos machine configs (talhelper + SOPS)
+│   └── patches/            # Per-node and cluster-wide config patches
+├── kubernetes/
+│   ├── bootstrap/          # Argo CD install, the only manual apply
+│   ├── infrastructure/     # Cilium, Longhorn, monitoring, cert-manager, Kyverno, Velero
+│   └── apps/               # Workloads: resume site, AdGuard, AI agents
+├── ansible/                # Non-Talos hosts only: Raspberry Pi, orion
+├── docs/
+│   └── adr/                # Architecture decision records
+├── .sops.yaml              # SOPS encryption rules (public key only)
+└── README.md
 ```
 
 ## Roadmap
 
-- [x] Ansible roles: OS hardening, Kubernetes prerequisites
-- [x] CI linting on every PR
-- [ ] HA control plane with kubeadm + kube-vip
+- [x] Repo reset for Talos migration
+- [x] SOPS + age encryption
+- [ ] Talos cluster secrets and machine configs
+- [ ] Install Talos on all 5 nodes, bootstrap HA control plane
 - [ ] Cilium networking
 - [ ] Argo CD bootstrap (app-of-apps)
-- [ ] Platform: cert-manager, Longhorn, observability, policy
-- [ ] Apps: AdGuard Home, personal site
-- [ ] v2: migrate to Talos
+- [ ] Longhorn storage
+- [ ] Prometheus, Grafana, Loki, Alertmanager
+- [ ] Raspberry Pi 5: Pi-hole, Tailscale, Uptime Kuma
+- [ ] AdGuard Home (in-cluster DNS redundancy)
+- [ ] cert-manager + Cloudflare Tunnel
+- [ ] Resume site with live cluster stats
+- [ ] Kyverno + Trivy Operator
+- [ ] Velero backups to Backblaze B2
+- [ ] CloudNativePG
+- [ ] Go microservice with signed images and OpenTelemetry tracing
+- [ ] Argo Rollouts canary deployments
+- [ ] SLOs and error budgets
+- [ ] Chaos engineering with Chaos Mesh
+
+## Decisions
+
+Design choices are documented as ADRs in [`docs/adr`](docs/adr).

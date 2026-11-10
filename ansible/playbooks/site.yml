@@ -1,6 +1,0 @@
-- name: Prepare Kubernetes nodes
-  hosts: k8s
-  become: true
-  roles:
-    - common
-    - k8s_prereqs
