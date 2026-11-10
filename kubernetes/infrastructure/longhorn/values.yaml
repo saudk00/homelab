@@ -1,0 +1,12 @@
+preUpgradeChecker:
+  jobEnabled: false
+persistence:
+  defaultClass: true
+  defaultClassReplicaCount: 2
+defaultSettings:
+  defaultReplicaCount: 2
+  defaultDataPath: /var/lib/longhorn
+  storageMinimalAvailablePercentage: 15
+  nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
+longhornUI:
+  replicas: 1
