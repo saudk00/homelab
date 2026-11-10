@@ -1,0 +1,8 @@
+talosconfig
+kubeconfig
+clusterconfig/
+*.decrypted.*
+keys.txt
+*.agekey
+.env
+.DS_Store
