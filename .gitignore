@@ -6,3 +6,4 @@ keys.txt
 *.agekey
 .env
 .DS_Store
+charts/
