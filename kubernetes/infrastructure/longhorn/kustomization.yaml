@@ -6,6 +6,7 @@ helmCharts:
   - name: longhorn
     repo: https://charts.longhorn.io
     version: 1.13.0
+    kubeVersion: "1.34.0"
     releaseName: longhorn
     namespace: longhorn-system
     valuesFile: values.yaml
