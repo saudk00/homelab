@@ -6,7 +6,7 @@ helmCharts:
   - name: kyverno
     repo: https://kyverno.github.io/kyverno/
     version: 3.9.2
-    kubeVersion: "1.34.0"
+    kubeVersion: "1.37.1"
     releaseName: kyverno
     namespace: kyverno
     valuesFile: values.yaml

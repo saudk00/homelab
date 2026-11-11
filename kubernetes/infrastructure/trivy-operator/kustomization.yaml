@@ -6,7 +6,7 @@ helmCharts:
   - name: trivy-operator
     repo: https://aquasecurity.github.io/helm-charts/
     version: 0.38.1
-    kubeVersion: "1.34.0"
+    kubeVersion: "1.37.1"
     releaseName: trivy-operator
     namespace: trivy-system
     valuesFile: values.yaml
