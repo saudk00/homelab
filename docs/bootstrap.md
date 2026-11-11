@@ -18,6 +18,10 @@ Bring the cluster from bare Talos to fully GitOps-managed.
    ```bash
    kubectl kustomize --enable-helm kubernetes/infrastructure/argocd | kubectl apply --server-side -f -
    ```
+   Verify Argo's kustomize (bundled via KSOPS) is at least as new as local (5.8.3+):
+   ```bash
+   kubectl -n argocd exec deploy/argocd-repo-server -- kustomize version
+   ```
 
 3. Give Argo CD the age key so it can decrypt SOPS secrets.
    This is the only secret that is not stored in Git.
