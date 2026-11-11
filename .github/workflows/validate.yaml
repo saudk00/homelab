@@ -1,0 +1,17 @@
+name: validate
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  kubernetes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: yokawasa/action-setup-kube-tools@v0.11.2
+        with:
+          setup-tools: |
+            kustomize
+            helm
+            kubeconform
+      - run: ./scripts/validate.sh
