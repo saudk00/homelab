@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: pod-security-restricted
+  annotations:
+    policies.kyverno.io/title: Pod Security restricted
+    policies.kyverno.io/description: Pods must meet the Kubernetes restricted security standard, except system namespaces that need host access.
+spec:
+  background: true
+  rules:
+    - name: restricted
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      exclude:
+        any:
+          - resources:
+              namespaces:
+                - kube-system
+                - longhorn-system
+                - monitoring
+      validate:
+        failureAction: Audit
+        podSecurity:
+          level: restricted
+          version: latest
