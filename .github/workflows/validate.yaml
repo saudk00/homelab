@@ -14,4 +14,7 @@ jobs:
             kustomize
             helm
             kubeconform
+          kustomize: "5.8.3"
+          helm: "4.3.0"
+          kubeconform: "0.8.0"
       - run: ./scripts/validate.sh

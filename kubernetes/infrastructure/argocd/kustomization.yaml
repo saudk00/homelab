@@ -6,6 +6,7 @@ helmCharts:
   - name: argo-cd
     repo: https://argoproj.github.io/argo-helm
     version: 10.17.1
+    kubeVersion: "1.34.0"
     releaseName: argocd
     namespace: argocd
     valuesFile: values.yaml
