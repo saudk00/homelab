@@ -20,6 +20,9 @@ grafana:
       type: loki
       url: http://loki.monitoring.svc:3100
       access: proxy
+  sidecar:
+    dashboards:
+      searchNamespace: ALL
 prometheus:
   prometheusSpec:
     retention: 15d
