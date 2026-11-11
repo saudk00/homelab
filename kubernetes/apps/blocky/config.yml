@@ -1,0 +1,28 @@
+upstreams:
+  groups:
+    default:
+      - https://1.1.1.1/dns-query
+      - https://dns.quad9.net/dns-query
+bootstrapDns:
+  - tcp+udp:1.1.1.1
+blocking:
+  denylists:
+    ads:
+      - https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
+      - https://v.firebog.net/hosts/AdguardDNS.txt
+  clientGroupsBlock:
+    default:
+      - ads
+  loading:
+    refreshPeriod: 24h
+caching:
+  minTime: 5m
+  prefetching: true
+ports:
+  dns: 5353
+  http: 4000
+prometheus:
+  enable: true
+  path: /metrics
+log:
+  level: info
