@@ -1,6 +1,7 @@
 operator:
   scanJobsConcurrentLimit: 2
   infraAssessmentScannerEnabled: false
+  builtInTrivyServer: true
 trivy:
   ignoreUnfixed: true
 serviceMonitor:
