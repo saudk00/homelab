@@ -25,6 +25,9 @@ repoServer:
         - mountPath: /custom-tools
           name: custom-tools
   volumeMounts:
+    - mountPath: /usr/local/bin/ksops
+      name: custom-tools
+      subPath: ksops
     - mountPath: /.config/kustomize/plugin/viaduct.ai/v1/ksops/ksops
       name: custom-tools
       subPath: ksops
