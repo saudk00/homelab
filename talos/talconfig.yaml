@@ -11,6 +11,7 @@ cniConfig:
   name: none
 patches:
   - "@./patches/longhorn.yaml"
+  - "@./patches/ethernet-offload.yaml"
 controlPlane:
   patches:
     - "@./patches/disable-kube-proxy.yaml"
