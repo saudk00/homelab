@@ -1,13 +1,10 @@
 kubeProxy:
   enabled: false
 kubeEtcd:
-  endpoints:
-    - 192.168.0.201
-    - 192.168.0.202
-    - 192.168.0.203
   service:
-    port: 2381
-    targetPort: 2381
+    enabled: false
+  serviceMonitor:
+    enabled: false
 grafana:
   admin:
     existingSecret: grafana-admin
@@ -34,6 +31,13 @@ prometheus:
     serviceMonitorSelectorNilUsesHelmValues: false
     podMonitorSelectorNilUsesHelmValues: false
     ruleSelectorNilUsesHelmValues: false
+    additionalScrapeConfigs:
+      - job_name: kube-etcd
+        static_configs:
+          - targets:
+              - 192.168.0.201:2381
+              - 192.168.0.202:2381
+              - 192.168.0.203:2381
     resources:
       requests:
         cpu: 250m
