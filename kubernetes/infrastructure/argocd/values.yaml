@@ -21,6 +21,22 @@ repoServer:
     - name: install-ksops
       image: viaductoss/ksops:v4.5.1
       command: ["/usr/local/bin/ksops", "install", "/custom-tools"]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+        seccompProfile:
+          type: RuntimeDefault
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 64Mi
       volumeMounts:
         - mountPath: /custom-tools
           name: custom-tools
