@@ -14,7 +14,7 @@ spec:
           - resources:
               kinds: [Pod]
       validate:
-        failureAction: Audit
+        failureAction: Enforce
         message: "Images must have an explicit tag."
         pattern:
           spec:
@@ -26,7 +26,7 @@ spec:
           - resources:
               kinds: [Pod]
       validate:
-        failureAction: Audit
+        failureAction: Enforce
         message: "The :latest tag is not allowed. Pin a version."
         pattern:
           spec:
