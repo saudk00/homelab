@@ -1,0 +1,22 @@
+apiVersion: v1
+data:
+    bot-token: ENC[AES256_GCM,data:rDqeAyg9uLaB92Uz9uI0a+1Gn9BxRW8ZLCW0G/RFuL22YbhSHWHh9PllP2kIHDcTjcyYWCCTJ7kj3xuyArIUrA==,iv:mWxYK+DNqbiEdRyHxlCUN8Juc1wH2Olvs5rWi7LmVIU=,tag:7hTTdzIAl5XJ0Z7A3GVZDA==,type:str]
+kind: Secret
+metadata:
+    name: alertmanager-telegram
+    namespace: monitoring
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB3RW1BN3pIVWdqME1MK1JH
+            TCtzNWtPTVVLVEtPUng2Y21ZUENKOVBWVlc0CklyYkNVdEI3S2JHQjJxUWxJbXZG
+            em00NW9DNUJZTVl5RThXbmNXQ2s2clEKLS0tIHpOZVlZTjVoK3NlZEp2dzA4bnVB
+            a0VNSlpqVDZFVzBFakN0dXkxbkllMlEKDV1m/GIqB54JBELU65hsN6BFfW0Hi6W3
+            AHHXwzUvC4j4AlUccygzAmaVKo1dCAClk9SBpPKmEwmBIP3xHACrUQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1awqaxv630kkhpryx5y3wcm49ph803xdyh762vxzw5lldgxng8ussc0nz7r
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-07T05:49:05Z"
+    mac: ENC[AES256_GCM,data:iObeLuA3bXuIMWO4kyLH+3+r+8jrHE2hYQPmt/Lk4PFgwmSMj1U+dgwSBOaexYvwW1dU5R0wpvjhUlythvTuHuUP3TEx6cscWqVGU3M34h+TUcxCM4Z4OvOb9pzcxH7JHOEBOnmOmtrt46k7jJaIqxRH9cyXuG/Ai9jrCkYUfAE=,iv:VL/RXb/eMAAviZvFd7Zwq6C3CJyV0UN05jWpnBcS/Q0=,tag:1WdJdHE5mO2VflENEBPf+w==,type:str]
+    version: 3.13.3

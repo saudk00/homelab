@@ -53,7 +53,27 @@ prometheus:
             requests:
               storage: 20Gi
 alertmanager:
+  config:
+    route:
+      receiver: telegram
+      group_by: [alertname, namespace]
+      routes:
+        - receiver: "null"
+          matchers:
+            - alertname = "Watchdog"
+        - receiver: "null"
+          matchers:
+            - alertname = "InfoInhibitor"
+    receivers:
+      - name: "null"
+      - name: telegram
+        telegram_configs:
+          - bot_token_file: /etc/alertmanager/secrets/alertmanager-telegram/bot-token
+            chat_id: 6778151682
+            send_resolved: true
   alertmanagerSpec:
+    secrets:
+      - alertmanager-telegram
     storage:
       volumeClaimTemplate:
         spec:
