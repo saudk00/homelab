@@ -5,7 +5,34 @@ configs:
     kustomize.buildOptions: --enable-alpha-plugins --enable-exec --enable-helm
   params:
     server.insecure: true
+controller:
+  resources:
+    requests: {cpu: 100m, memory: 768Mi}
+    limits: {memory: 1536Mi}
+server:
+  resources:
+    requests: {cpu: 25m, memory: 128Mi}
+    limits: {memory: 256Mi}
+applicationSet:
+  resources:
+    requests: {cpu: 10m, memory: 64Mi}
+    limits: {memory: 128Mi}
+notifications:
+  resources:
+    requests: {cpu: 10m, memory: 64Mi}
+    limits: {memory: 128Mi}
+redis:
+  resources:
+    requests: {cpu: 10m, memory: 64Mi}
+    limits: {memory: 128Mi}
 repoServer:
+  resources:
+    requests: {cpu: 50m, memory: 256Mi}
+    limits: {memory: 1Gi}
+  copyutil:
+    resources:
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {memory: 64Mi}
   env:
     - name: XDG_CONFIG_HOME
       value: /.config
