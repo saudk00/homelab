@@ -1,0 +1,14 @@
+replicas: 2
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+metrics:
+  enabled: true
+serviceMonitor:
+  enabled: true
