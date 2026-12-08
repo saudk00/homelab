@@ -12,6 +12,7 @@ cniConfig:
 patches:
   - "@./patches/longhorn.yaml"
   - "@./patches/ethernet-offload.yaml"
+  - "@./patches/kubelet-serving-certs.yaml"
 controlPlane:
   patches:
     - "@./patches/disable-kube-proxy.yaml"
