@@ -1,3 +1,5 @@
+global:
+  revisionHistoryLimit: 1
 dex:
   enabled: false
 configs:

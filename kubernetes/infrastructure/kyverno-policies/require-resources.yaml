@@ -13,8 +13,12 @@ spec:
         any:
           - resources:
               kinds: [Pod]
+      exclude:
+        any:
+          - resources:
+              namespaces: [longhorn-system]
       validate:
-        failureAction: Audit
+        failureAction: Enforce
         message: "CPU and memory requests and a memory limit are required."
         pattern:
           spec:
