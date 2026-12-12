@@ -17,16 +17,42 @@ resources:
 initResources:
   requests: {cpu: 10m, memory: 32Mi}
   limits: {memory: 256Mi}
+prometheus:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    trustCRDsExist: true
 envoy:
   resources:
     requests: {cpu: 10m, memory: 64Mi}
     limits: {memory: 256Mi}
+  prometheus:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+      trustCRDsExist: true
 operator:
   replicas: 2
   resources:
     requests: {cpu: 10m, memory: 64Mi}
     limits: {memory: 256Mi}
+  prometheus:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+      trustCRDsExist: true
 hubble:
+  metrics:
+    enabled:
+      - dns
+      - drop
+      - tcp
+      - flow
+      - icmp
+      - port-distribution
+    serviceMonitor:
+      enabled: true
+      trustCRDsExist: true
   relay:
     enabled: true
     resources:
