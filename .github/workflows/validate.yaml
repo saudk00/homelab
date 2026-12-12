@@ -3,6 +3,13 @@ on:
   pull_request:
   push:
     branches: [main]
+env:
+  # renovate: datasource=github-releases depName=kyverno/kyverno
+  KYVERNO_VERSION: v1.19.2
+  # renovate: datasource=github-releases depName=siderolabs/talos
+  TALOS_VERSION: v1.14.5
+  # renovate: datasource=github-releases depName=budimanjojo/talhelper
+  TALHELPER_VERSION: v3.1.16
 jobs:
   kubernetes:
     runs-on: ubuntu-latest
@@ -14,11 +21,14 @@ jobs:
             kustomize
             helm
             kubeconform
+          # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/v(?<version>.+)$
           kustomize: "5.8.3"
+          # renovate: datasource=github-releases depName=helm/helm extractVersion=^v(?<version>.+)$
           helm: "4.3.0"
+          # renovate: datasource=github-releases depName=yannh/kubeconform extractVersion=^v(?<version>.+)$
           kubeconform: "0.8.0"
       - name: Install kyverno CLI
-        run: curl -sSL https://github.com/kyverno/kyverno/releases/download/v1.19.2/kyverno-cli_v1.19.2_linux_x86_64.tar.gz | sudo tar -xz -C /usr/local/bin kyverno
+        run: curl -sSL "https://github.com/kyverno/kyverno/releases/download/${KYVERNO_VERSION}/kyverno-cli_${KYVERNO_VERSION}_linux_x86_64.tar.gz" | sudo tar -xz -C /usr/local/bin kyverno
       - run: ./scripts/validate.sh
   talos:
     runs-on: ubuntu-latest
@@ -26,8 +36,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install talosctl
         run: |
-          curl -sSL -o talosctl https://github.com/siderolabs/talos/releases/download/v1.14.5/talosctl-linux-amd64
+          curl -sSL -o talosctl "https://github.com/siderolabs/talos/releases/download/${TALOS_VERSION}/talosctl-linux-amd64"
           sudo install talosctl /usr/local/bin/talosctl
       - name: Install talhelper
-        run: curl -sSL "https://i.jpillora.com/budimanjojo/talhelper@v3.1.16!" | sudo bash
+        run: curl -sSL "https://i.jpillora.com/budimanjojo/talhelper@${TALHELPER_VERSION}!" | sudo bash
       - run: ./scripts/validate-talos.sh

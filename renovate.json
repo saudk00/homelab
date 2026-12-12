@@ -3,14 +3,59 @@
   "extends": ["config:recommended", ":semanticCommits"],
   "timezone": "America/Los_Angeles",
   "schedule": ["before 6am on saturday"],
+  "labels": ["dependencies"],
   "kubernetes": {
     "managerFilePatterns": ["/kubernetes/.+\\.ya?ml$/"]
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Versions annotated with a # renovate: comment (CI tools, Talos, Kubernetes)",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/", "/^talos/talconfig\\.yaml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( extractVersion=(?<extractVersion>\\S+))?\\s+[\\w-]+:\\s*\"?(?<currentValue>[^\"\\s]+)\"?"
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^(?<version>.+)${{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "kubeVersion pins in kustomizations follow the cluster's Kubernetes version",
+      "managerFilePatterns": ["/kubernetes/.+/kustomization\\.yaml$/"],
+      "matchStrings": ["kubeVersion:\\s*\"(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "kubernetes/kubernetes",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "kubelet-serving-cert-approver remote manifest",
+      "managerFilePatterns": ["/kubernetes/infrastructure/kubelet-csr-approver/kustomization\\.yaml$/"],
+      "matchStrings": ["kubelet-serving-cert-approver/(?<currentValue>v[^/]+)/"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "alex1989hu/kubelet-serving-cert-approver"
+    },
+    {
+      "customType": "regex",
+      "description": "Container images inside Helm values files (e.g. the KSOPS init container)",
+      "managerFilePatterns": ["/kubernetes/.+/values\\.ya?ml$/"],
+      "matchStrings": ["image:\\s*(?<depName>[\\w./-]+):(?<currentValue>v?\\d[\\w.-]*)"],
+      "datasourceTemplate": "docker"
+    }
+  ],
   "packageRules": [
     {
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true
+      "matchDepNames": ["siderolabs/talos"],
+      "groupName": "talos",
+      "prBodyNotes": ["Merging only updates Git and CI. Nodes are upgraded by hand, one at a time (talhelper gencommand upgrade)."]
+    },
+    {
+      "matchDepNames": ["kubernetes/kubernetes"],
+      "groupName": "kubernetes",
+      "prBodyNotes": ["Merging only updates talconfig and the chart kubeVersion pins. Check the Talos support matrix, then upgrade with talosctl upgrade-k8s."]
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
     }
   ]
 }
