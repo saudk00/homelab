@@ -42,7 +42,7 @@
         <mxCell id="sw" value="&lt;b&gt;TP-Link TL-SG108E&lt;/b&gt;&lt;br&gt;8-port gigabit switch&lt;br&gt;all 5 nodes wired" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;arcSize=6;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="400" y="285" width="220" height="100" as="geometry"/>
         </mxCell>
-        <mxCell id="orion" value="&lt;b&gt;orion · workstation (Omarchy)&lt;/b&gt;&lt;br&gt;kubectl · talosctl · talhelper · helm&lt;br&gt;kustomize · sops · gh · k9s&lt;br&gt;⚠ only copy of the age key (back it up)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;arcSize=6;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="1">
+        <mxCell id="orion" value="&lt;b&gt;orion · workstation (Omarchy)&lt;/b&gt;&lt;br&gt;kubectl · talosctl · talhelper · helm&lt;br&gt;kustomize · sops · gh · k9s&lt;br&gt;age key backed up (encrypted, offline USB)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;arcSize=6;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="1">
           <mxGeometry x="650" y="285" width="330" height="100" as="geometry"/>
         </mxCell>
         <mxCell id="lanc" value="&lt;b&gt;LAN clients&lt;/b&gt;&lt;br&gt;phones, laptops, TVs&lt;br&gt;(yours + roommates')" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;arcSize=6;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1">

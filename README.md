@@ -61,19 +61,48 @@ flowchart TB
     cf -. "planned" .-> CL
     pi -. "planned" .-> CL
 
-    classDef cp fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-    classDef worker fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef platform fill:#f3e8ff,stroke:#9333ea,color:#3b0764
-    classDef app fill:#fef3c7,stroke:#d97706,color:#78350f
-    classDef ext fill:#f1f5f9,stroke:#64748b,color:#0f172a
-    classDef planned fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 5,color:#64748b
+    classDef github fill:#24292f,stroke:#24292f,color:#ffffff
+    classDef telegram fill:#229ed9,stroke:#1a7fb0,color:#ffffff
+    classDef dns fill:#99f6e4,stroke:#0d9488,color:#134e4a
+    classDef netgear fill:#cbd5e1,stroke:#475569,color:#0f172a
+    classDef workstation fill:#c7d2fe,stroke:#4f46e5,color:#312e81
+    classDef cp fill:#93c5fd,stroke:#1d4ed8,color:#1e3a8a
+    classDef worker fill:#86efac,stroke:#15803d,color:#14532d
+    classDef gitops fill:#fdba74,stroke:#ea580c,color:#7c2d12
+    classDef policy fill:#fca5a5,stroke:#dc2626,color:#7f1d1d
+    classDef cilium fill:#d8b4fe,stroke:#9333ea,color:#3b0764
+    classDef storage fill:#fcd34d,stroke:#d97706,color:#78350f
+    classDef observ fill:#6ee7b7,stroke:#059669,color:#064e3b
+    classDef app fill:#f9a8d4,stroke:#db2777,color:#831843
+    classDef planned fill:#f8fafc,stroke:#94a3b8,stroke-dasharray:5 5,color:#64748b
 
+    class gh github
+    class tg telegram
+    class doh dns
+    class gw,sw netgear
+    class orion workstation
     class n1,n2,n3 cp
     class n4,n5 worker
-    class argo,kyv,cil,lh,obs platform
+    class argo gitops
+    class kyv policy
+    class cil cilium
+    class lh storage
+    class obs observ
     class blocky app
-    class gh,tg,doh,gw,sw,orion ext
     class b2,cf,pi planned
+
+    style EXT fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
+    style LAN fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
+    style CL fill:#eef2ff,stroke:#4f46e5,stroke-width:2px,color:#312e81
+    style CP fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
+    style WK fill:#dcfce7,stroke:#22c55e,color:#14532d
+    style PLAT fill:#faf5ff,stroke:#a855f7,color:#581c87
+
+    linkStyle 3 stroke:#24292f,stroke-width:2px
+    linkStyle 4 stroke:#ea580c,stroke-width:2px
+    linkStyle 5 stroke:#4f46e5,stroke-width:2px
+    linkStyle 6 stroke:#229ed9,stroke-width:2px
+    linkStyle 7 stroke:#0d9488,stroke-width:2px
 ```
 
 Solid = running · dashed = planned
@@ -92,10 +121,26 @@ flowchart LR
     run --> mon["Prometheus + Loki"]
     mon --> tg["Telegram alert"]
 
-    classDef ok fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef bad fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef ws fill:#c7d2fe,stroke:#4f46e5,color:#312e81
+    classDef github fill:#24292f,stroke:#24292f,color:#ffffff
+    classDef gitops fill:#fdba74,stroke:#ea580c,color:#7c2d12
+    classDef policy fill:#fca5a5,stroke:#dc2626,color:#7f1d1d
+    classDef ok fill:#86efac,stroke:#15803d,color:#14532d
+    classDef bad fill:#dc2626,stroke:#7f1d1d,color:#ffffff
+    classDef observ fill:#6ee7b7,stroke:#059669,color:#064e3b
+    classDef telegram fill:#229ed9,stroke:#1a7fb0,color:#ffffff
+
+    class edit ws
+    class pr,ci,merge github
+    class argo gitops
+    class kyv policy
     class run ok
     class rej bad
+    class mon observ
+    class tg telegram
+
+    linkStyle 6 stroke:#15803d,stroke-width:2px
+    linkStyle 7 stroke:#dc2626,stroke-width:2px
 ```
 
 ## Design principles
