@@ -1,53 +1,101 @@
 # homelab
 
-Production-grade Kubernetes platform on bare metal. Built on Talos Linux, managed entirely through GitOps, with a highly available control plane, replicated storage, full observability, policy enforcement, and vulnerability scanning.
+Production-grade Kubernetes platform on bare metal. Built on Talos Linux, managed entirely through GitOps, with a highly available control plane, replicated storage, full observability, enforced admission policy, and vulnerability scanning.
 
 Every node, every app, and every config lives in this repo. If every machine died tomorrow, the whole platform can be rebuilt from Git.
+
+> **Status:** live since 2026-11-29 · 5 nodes · ~100 pods · 14 Argo CD apps · every change shipped through PR + CI
 
 ## Architecture
 
 ```mermaid
 flowchart TB
-    subgraph internet["Internet"]
-        gh["GitHub<br/>saudk00/homelab"]
-        mac["MacBook<br/>remote admin"]
+    subgraph EXT["Internet"]
+        direction LR
+        gh["GitHub<br/>saudk00/homelab<br/>CI: kubeconform"]
+        tg["Telegram<br/>astro-bot alerts"]
+        doh["DoH upstreams"]
+        b2["Backblaze B2<br/>off-site backups"]
+        cf["Cloudflare Tunnel<br/>+ cert-manager"]
     end
 
-    subgraph home["Home network 192.168.0.0/24"]
-        router["Router .1"]
-        switch["TL-SG108E switch"]
+    subgraph LAN["Home LAN · 192.168.0.0/24 · no port forwards"]
+        gw["Cox gateway .1<br/>NAT · inbound IPv6 blocked"]
+        sw["TL-SG108E switch"]
+        orion["orion · workstation<br/>kubectl · talosctl · sops"]
+        pi["Raspberry Pi 5 .210<br/>Tailscale · Uptime Kuma"]
 
-        subgraph edge["Edge (always on)"]
-            pi["Raspberry Pi 5 .210<br/>Pi-hole · Tailscale · Uptime Kuma"]
-        end
-
-        subgraph desk["Workstation"]
-            orion["orion<br/>Ryzen 9 · RTX 5080<br/>talosctl · kubectl · Ollama"]
-        end
-
-        subgraph cluster["Talos Kubernetes cluster · API VIP .200"]
-            subgraph cp["Control plane (HA, schedulable)"]
+        subgraph CL["Talos 1.14 · Kubernetes 1.37 · API VIP .200"]
+            subgraph CP["Control plane · HA, schedulable"]
+                direction LR
                 n1["node-1 .201<br/>i7-7700T · 16GB"]
                 n2["node-2 .202<br/>i5-7500T · 8GB"]
                 n3["node-3 .203<br/>i5-7500T · 8GB"]
             end
-            subgraph wk["Workers"]
+            subgraph WK["Workers"]
+                direction LR
                 n4["node-4 .204<br/>i5-7500T · 8GB"]
                 n5["node-5 .205<br/>i5-7500T · 8GB"]
             end
-            blocky["Blocky DNS .241<br/>2 replicas"]
+            subgraph PLAT["Platform"]
+                direction LR
+                argo["Argo CD<br/>app-of-apps · KSOPS"]
+                kyv["Kyverno · Trivy<br/>admission · scans"]
+                cil["Cilium<br/>eBPF · LB .240–.250"]
+                lh["Longhorn<br/>2 replicas"]
+                obs["Prometheus · Grafana<br/>Loki · Alloy"]
+            end
+            blocky["Blocky DNS .241<br/>ad blocking · 2 replicas"]
         end
     end
 
-    router --- switch
-    switch --- pi
-    switch --- orion
-    switch --- cluster
-    mac -- "Tailscale" --> pi
-    pi -- "subnet route" --> cluster
-    orion -- "Talos + Kubernetes API" --> cluster
-    gh -- "Argo CD pulls" --> cluster
-    cluster -- "AI inference" --> orion
+    gw --- sw
+    sw --- orion
+    sw --- CL
+    orion -- "git push · PR" --> gh
+    gh -- "Argo CD pulls main" --> argo
+    orion -- "kubectl · talosctl" --> CP
+    obs -- "alerts" --> tg
+    blocky -- "DoH" --> doh
+    lh -. "planned" .-> b2
+    cf -. "planned" .-> CL
+    pi -. "planned" .-> CL
+
+    classDef cp fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef worker fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef platform fill:#f3e8ff,stroke:#9333ea,color:#3b0764
+    classDef app fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef ext fill:#f1f5f9,stroke:#64748b,color:#0f172a
+    classDef planned fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 5,color:#64748b
+
+    class n1,n2,n3 cp
+    class n4,n5 worker
+    class argo,kyv,cil,lh,obs platform
+    class blocky app
+    class gh,tg,doh,gw,sw,orion ext
+    class b2,cf,pi planned
+```
+
+Solid = running · dashed = planned
+
+### How a change ships
+
+```mermaid
+flowchart LR
+    edit["Branch + edit<br/>on orion"] --> pr["Pull request"]
+    pr --> ci["CI<br/>render + kubeconform"]
+    ci --> merge["Squash merge<br/>to main"]
+    merge --> argo["Argo CD<br/>Helm + Kustomize + SOPS"]
+    argo --> kyv{"Kyverno<br/>admission"}
+    kyv -- "pass" --> run["Running"]
+    kyv -- "fail" --> rej["Rejected"]
+    run --> mon["Prometheus + Loki"]
+    mon --> tg["Telegram alert"]
+
+    classDef ok fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef bad fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    class run ok
+    class rej bad
 ```
 
 ## Design principles
@@ -57,7 +105,8 @@ flowchart TB
 - **Secrets are encrypted in Git** with SOPS + age, decrypted in-cluster by KSOPS. The private key never touches the repo.
 - **Highly available by default.** 3 control planes keep etcd quorum through a node failure. Critical apps run multiple replicas spread across nodes.
 - **Every change is validated.** CI renders every app and validates it against Kubernetes and CRD schemas before merge.
-- **Policy before enforcement.** Kyverno policies run in Audit mode first, then graduate to Enforce once violations are fixed.
+- **Policy before enforcement.** Kyverno policies start in Audit, get fixed to zero violations, then graduate to Enforce.
+- **Sized from real data.** Every container has requests and limits sized from live `kubectl top` metrics, and the cluster refuses anything without them.
 
 ## Hardware
 
@@ -68,30 +117,32 @@ flowchart TB
 | node-3 | Control plane | i5-7500T | 8GB DDR4 | 256GB NVMe |
 | node-4 | Worker | i5-7500T | 8GB DDR4 | 256GB NVMe |
 | node-5 | Worker | i5-7500T | 8GB DDR4 | 256GB NVMe |
-| Raspberry Pi 5 | Edge: DNS, VPN, uptime | Cortex-A76 | 2GB | microSD |
-| orion | Admin workstation + GPU inference | Ryzen 9 | 128GB DDR5 | 4TB NVMe |
+| orion | Admin workstation | Ryzen 9 · RTX 5080 | 128GB DDR5 | 4TB NVMe |
+| Raspberry Pi 5 | Edge: VPN, uptime *(planned)* | Cortex-A76 | — | — |
 
-Cluster nodes are Lenovo ThinkCentre M910q mini PCs in a DeskPi RackMate T1 10" rack.
+Cluster nodes are Lenovo ThinkCentre M910q mini PCs in a DeskPi RackMate T1 10" rack, wired to a TL-SG108E gigabit switch.
 
 ## Platform stack
 
-| Layer | Tool | Purpose |
+| Layer | Tool | Status |
 |---|---|---|
-| OS | Talos Linux 1.14 | Immutable, API-managed Kubernetes OS |
+| OS | Talos Linux 1.14 | Immutable, API-managed, no SSH |
 | Kubernetes | 1.37 | 3 control planes behind a floating VIP |
-| Networking | Cilium + Hubble | eBPF networking, kube-proxy replacement, L2 load balancer IPs |
-| GitOps | Argo CD + ApplicationSets | Every folder under `kubernetes/` becomes an app automatically |
+| Networking | Cilium + Hubble | eBPF, kube-proxy replacement, L2 LoadBalancer IPs |
+| GitOps | Argo CD + ApplicationSets | Every folder under `kubernetes/` becomes an app |
 | Secrets | SOPS + age + KSOPS | Encrypted in Git, decrypted at sync time |
-| Storage | Longhorn | Replicated block storage across nodes |
-| Database | CloudNativePG | HA Postgres operator |
-| Metrics | Prometheus + Alertmanager | Metrics collection and alerting |
+| Storage | Longhorn | 2 replicas per volume across nodes |
+| Database | CloudNativePG | Operator installed, ready for workloads |
+| Metrics | Prometheus + metrics-server | 15-day retention, `kubectl top`, etcd scraped directly |
+| Alerting | Alertmanager → Telegram | Pages a phone, resolves automatically |
 | Dashboards | Grafana | Metrics and logs in one place |
-| Logs | Loki + Alloy | Cluster-wide log aggregation |
-| Policy | Kyverno | Admission control, audit-first rollout |
-| Vulnerabilities | Trivy Operator | Continuous image scanning |
-| DNS / ad blocking | Blocky + Pi-hole | 3 ad-blocking DNS servers, cluster and edge |
-| CI | GitHub Actions + kubeconform | Manifest validation on every PR |
-| Dependencies | Renovate | Automated version update PRs |
+| Logs | Loki + Alloy | 7-day cluster-wide log aggregation |
+| Policy | Kyverno | `disallow-latest-tag` + `require-resources` enforced, pod security in audit |
+| Vulnerabilities | Trivy Operator | Continuous image and config scanning |
+| Certificates | kubelet-serving-cert-approver | Real kubelet TLS, no `--kubelet-insecure-tls` |
+| DNS / ad blocking | Blocky | 2 replicas on a LAN LoadBalancer IP |
+| CI | GitHub Actions + kubeconform | Every app rendered and validated on every PR |
+| Dependencies | Renovate | Config in repo, app install pending |
 
 ## Repository structure
 
@@ -100,6 +151,8 @@ homelab/
 ├── .github/workflows/      # CI: manifest validation
 ├── docs/
 │   ├── adr/                # Architecture decision records
+│   ├── postmortems/        # Incident write-ups
+│   ├── architecture.drawio # Editable architecture diagram
 │   ├── bootstrap.md        # Bare metal to GitOps runbook
 │   └── network.md          # IP plan
 ├── kubernetes/
@@ -118,28 +171,32 @@ homelab/
 ## Docs
 
 - [Bootstrap runbook](docs/bootstrap.md): bare metal to fully GitOps-managed
-- [Network](docs/network.md): IP plan
+- [Network](docs/network.md): IP plan, VIP, LoadBalancer pool, IPv6
 - [Architecture decisions](docs/adr): why things are the way they are
+- [Postmortems](docs/postmortems): what broke, why, and what changed
 
 ## Roadmap
 
-- [x] SOPS + age encryption
-- [x] Talos 1.14 machine configs, generated and validated
-- [x] Cilium networking with L2 load balancer IPs
-- [x] Argo CD app-of-apps with KSOPS secret decryption
-- [x] Longhorn storage
-- [x] Prometheus, Grafana, Alertmanager, Loki, Alloy
+**Done**
+- [x] SOPS + age encryption, CI validation on every PR
+- [x] Talos installed on 5 nodes, cluster bootstrapped (2026-11-29)
+- [x] Cilium with L2 LoadBalancer IPs, Argo CD app-of-apps with KSOPS
+- [x] Longhorn, CloudNativePG operator
+- [x] Prometheus, Grafana, Loki, Alloy, etcd monitoring
+- [x] Alertmanager → Telegram
+- [x] metrics-server with real kubelet serving certificates
+- [x] Resource requests and limits on every workload, sized from live metrics
+- [x] Kyverno `disallow-latest-tag` and `require-resources` enforced
 - [x] Blocky in-cluster DNS ad blocking
-- [x] Kyverno (audit mode) + Trivy Operator
-- [x] CloudNativePG operator
-- [x] CI validation + Renovate
-- [ ] Install Talos on hardware and bootstrap the cluster
-- [ ] Raspberry Pi 5: Pi-hole, Tailscale, Uptime Kuma
+
+**Next**
+- [ ] ServiceMonitors for every platform component
+- [ ] Renovate app installed, Talos and Kubernetes versions tracked
+- [ ] Pod security and default-deny NetworkPolicies enforced
+- [ ] Longhorn + etcd backups to Backblaze B2, with a tested restore
+- [ ] Raspberry Pi 5: Tailscale, Uptime Kuma
 - [ ] Domain, cert-manager, and Cloudflare Tunnel
-- [ ] Resume site with live cluster stats
-- [ ] Velero backups to Backblaze B2
-- [ ] Graduate Kyverno policies to Enforce
 - [ ] Go service with signed images and OpenTelemetry tracing
-- [ ] Argo Rollouts canary deployments
-- [ ] SLOs and error budgets
+- [ ] Resume site with live cluster stats
+- [ ] Argo Rollouts canary deployments, SLOs and error budgets
 - [ ] Chaos engineering with Chaos Mesh
