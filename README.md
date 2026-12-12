@@ -11,6 +11,7 @@ Every node, every app, and every config lives in this repo. If every machine die
 ### Network
 
 ```mermaid
+%%{init: {'theme': 'dark'}}%%
 flowchart TB
     internet(["Internet<br/>GitHub · Telegram · DoH · registries"])
     gw["Cox gateway · 192.168.0.1<br/>NAT · no port forwards<br/>inbound IPv6 blocked"]
@@ -47,14 +48,14 @@ flowchart TB
     lb --> blocky
     clients -. "planned: router DNS" .-> blocky
 
-    classDef ext fill:#24292f,stroke:#24292f,color:#ffffff
-    classDef netgear fill:#cbd5e1,stroke:#475569,color:#0f172a
-    classDef workstation fill:#c7d2fe,stroke:#4f46e5,color:#312e81
-    classDef cp fill:#93c5fd,stroke:#1d4ed8,color:#1e3a8a
-    classDef worker fill:#86efac,stroke:#15803d,color:#14532d
-    classDef vipc fill:#fde68a,stroke:#d97706,color:#78350f
-    classDef cilium fill:#d8b4fe,stroke:#9333ea,color:#3b0764
-    classDef app fill:#f9a8d4,stroke:#db2777,color:#831843
+    classDef ext fill:#161b22,stroke:#8b949e,color:#f0f6fc
+    classDef netgear fill:#334155,stroke:#94a3b8,color:#f1f5f9
+    classDef workstation fill:#312e81,stroke:#818cf8,color:#e0e7ff
+    classDef cp fill:#1e3a8a,stroke:#60a5fa,color:#dbeafe
+    classDef worker fill:#14532d,stroke:#4ade80,color:#dcfce7
+    classDef vipc fill:#78350f,stroke:#fbbf24,color:#fef3c7
+    classDef cilium fill:#4c1d95,stroke:#c084fc,color:#f3e8ff
+    classDef app fill:#831843,stroke:#f472b6,color:#fce7f3
 
     class internet ext
     class gw,sw,clients netgear
@@ -65,14 +66,15 @@ flowchart TB
     class lb cilium
     class blocky app
 
-    style CL fill:#eef2ff,stroke:#4f46e5,stroke-width:2px,color:#312e81
-    style CP fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
-    style WK fill:#dcfce7,stroke:#22c55e,color:#14532d
+    style CL fill:#0f172a,stroke:#818cf8,stroke-width:2px,color:#c7d2fe
+    style CP fill:#172554,stroke:#3b82f6,color:#bfdbfe
+    style WK fill:#052e16,stroke:#22c55e,color:#bbf7d0
 ```
 
 ### Platform
 
 ```mermaid
+%%{init: {'theme': 'dark'}}%%
 flowchart TB
     subgraph GITOPS["GitOps"]
         direction LR
@@ -110,14 +112,14 @@ flowchart TB
 
     GITOPS --> ADM --> NET --> STO --> APPS
 
-    classDef github fill:#24292f,stroke:#24292f,color:#ffffff
-    classDef gitops fill:#fdba74,stroke:#ea580c,color:#7c2d12
-    classDef enforce fill:#fca5a5,stroke:#dc2626,color:#7f1d1d
-    classDef audit fill:#fef3c7,stroke:#d97706,color:#78350f
-    classDef cilium fill:#d8b4fe,stroke:#9333ea,color:#3b0764
-    classDef storage fill:#fcd34d,stroke:#d97706,color:#78350f
-    classDef app fill:#f9a8d4,stroke:#db2777,color:#831843
-    classDef planned fill:#f8fafc,stroke:#94a3b8,stroke-dasharray:5 5,color:#64748b
+    classDef github fill:#161b22,stroke:#8b949e,color:#f0f6fc
+    classDef gitops fill:#7c2d12,stroke:#fb923c,color:#ffedd5
+    classDef enforce fill:#7f1d1d,stroke:#f87171,color:#fee2e2
+    classDef audit fill:#713f12,stroke:#facc15,color:#fef9c3
+    classDef cilium fill:#4c1d95,stroke:#c084fc,color:#f3e8ff
+    classDef storage fill:#78350f,stroke:#fbbf24,color:#fef3c7
+    classDef app fill:#831843,stroke:#f472b6,color:#fce7f3
+    classDef planned fill:#0d1117,stroke:#6b7280,stroke-dasharray:5 5,color:#9ca3af
 
     class gh github
     class argo,appsets,ksops gitops
@@ -128,16 +130,17 @@ flowchart TB
     class blocky app
     class planned planned
 
-    style GITOPS fill:#fff7ed,stroke:#ea580c,stroke-width:2px,color:#7c2d12
-    style ADM fill:#fef2f2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
-    style NET fill:#faf5ff,stroke:#9333ea,stroke-width:2px,color:#3b0764
-    style STO fill:#fffbeb,stroke:#d97706,stroke-width:2px,color:#78350f
-    style APPS fill:#fdf2f8,stroke:#db2777,stroke-width:2px,color:#831843
+    style GITOPS fill:#1c0f05,stroke:#fb923c,stroke-width:2px,color:#fed7aa
+    style ADM fill:#1c0808,stroke:#f87171,stroke-width:2px,color:#fecaca
+    style NET fill:#160a26,stroke:#c084fc,stroke-width:2px,color:#e9d5ff
+    style STO fill:#1c1404,stroke:#fbbf24,stroke-width:2px,color:#fde68a
+    style APPS fill:#1c0611,stroke:#f472b6,stroke-width:2px,color:#fbcfe8
 ```
 
 ### Observability
 
 ```mermaid
+%%{init: {'theme': 'dark'}}%%
 flowchart TB
     subgraph SRC["Sources"]
         direction LR
@@ -163,12 +166,12 @@ flowchart TB
     prom --> graf
     prom --> am --> tg
 
-    classDef src fill:#e2e8f0,stroke:#475569,color:#0f172a
-    classDef logs fill:#a5f3fc,stroke:#0891b2,color:#164e63
-    classDef metrics fill:#6ee7b7,stroke:#059669,color:#064e3b
-    classDef viz fill:#fdba74,stroke:#ea580c,color:#7c2d12
-    classDef alert fill:#fca5a5,stroke:#dc2626,color:#7f1d1d
-    classDef telegram fill:#229ed9,stroke:#1a7fb0,color:#ffffff
+    classDef src fill:#1e293b,stroke:#94a3b8,color:#e2e8f0
+    classDef logs fill:#164e63,stroke:#22d3ee,color:#cffafe
+    classDef metrics fill:#064e3b,stroke:#34d399,color:#d1fae5
+    classDef viz fill:#7c2d12,stroke:#fb923c,color:#ffedd5
+    classDef alert fill:#7f1d1d,stroke:#f87171,color:#fee2e2
+    classDef telegram fill:#0c4a6e,stroke:#38bdf8,color:#e0f2fe
 
     class pods,ne,ksm,etcd,sm src
     class alloy,loki logs
@@ -177,12 +180,13 @@ flowchart TB
     class am alert
     class tg telegram
 
-    style SRC fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a
+    style SRC fill:#0f172a,stroke:#64748b,stroke-width:2px,color:#cbd5e1
 ```
 
 ### How a change ships
 
 ```mermaid
+%%{init: {'theme': 'dark'}}%%
 flowchart TB
     edit["1 · Branch + edit on orion<br/>./scripts/validate.sh"] --> pr["2 · Pull request"]
     pr --> ci["3 · GitHub Actions CI<br/>render every app + kubeconform"]
@@ -193,13 +197,13 @@ flowchart TB
     kyv -- "fail" --> rej["Rejected<br/>fix and re-PR"]
     run --> mon["8 · Watched by<br/>Prometheus + Loki"]
 
-    classDef ws fill:#c7d2fe,stroke:#4f46e5,color:#312e81
-    classDef github fill:#24292f,stroke:#24292f,color:#ffffff
-    classDef gitops fill:#fdba74,stroke:#ea580c,color:#7c2d12
-    classDef policy fill:#fca5a5,stroke:#dc2626,color:#7f1d1d
-    classDef ok fill:#86efac,stroke:#15803d,color:#14532d
-    classDef bad fill:#dc2626,stroke:#7f1d1d,color:#ffffff
-    classDef observ fill:#6ee7b7,stroke:#059669,color:#064e3b
+    classDef ws fill:#312e81,stroke:#818cf8,color:#e0e7ff
+    classDef github fill:#161b22,stroke:#8b949e,color:#f0f6fc
+    classDef gitops fill:#7c2d12,stroke:#fb923c,color:#ffedd5
+    classDef policy fill:#7f1d1d,stroke:#f87171,color:#fee2e2
+    classDef ok fill:#14532d,stroke:#4ade80,color:#dcfce7
+    classDef bad fill:#991b1b,stroke:#f87171,color:#ffffff
+    classDef observ fill:#064e3b,stroke:#34d399,color:#d1fae5
 
     class edit ws
     class pr,ci,merge github
