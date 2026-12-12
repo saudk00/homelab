@@ -4,6 +4,8 @@ configReloader:
   resources:
     requests: {cpu: 10m, memory: 50Mi}
     limits: {memory: 128Mi}
+serviceMonitor:
+  enabled: true
 alloy:
   resources:
     requests: {cpu: 20m, memory: 128Mi}

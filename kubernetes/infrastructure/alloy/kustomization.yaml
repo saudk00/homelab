@@ -5,6 +5,8 @@ helmCharts:
     repo: https://grafana.github.io/helm-charts
     version: 1.15.0
     kubeVersion: "1.37.1"
+    apiVersions:
+      - monitoring.coreos.com/v1
     releaseName: alloy
     namespace: monitoring
     valuesFile: values.yaml
