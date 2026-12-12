@@ -8,124 +8,190 @@ Every node, every app, and every config lives in this repo. If every machine die
 
 ## Architecture
 
+### Network
+
 ```mermaid
 flowchart TB
-    subgraph EXT["Internet"]
-        direction LR
-        gh["GitHub<br/>saudk00/homelab<br/>CI: kubeconform"]
-        tg["Telegram<br/>astro-bot alerts"]
-        doh["DoH upstreams"]
-        b2["Backblaze B2<br/>off-site backups"]
-        cf["Cloudflare Tunnel<br/>+ cert-manager"]
-    end
+    internet(["Internet<br/>GitHub · Telegram · DoH · registries"])
+    gw["Cox gateway · 192.168.0.1<br/>NAT · no port forwards<br/>inbound IPv6 blocked"]
+    sw["TL-SG108E<br/>8-port gigabit switch"]
+    orion["orion · admin workstation<br/>kubectl · talosctl · sops · helm"]
+    clients["LAN clients<br/>phones · laptops · TVs"]
 
-    subgraph LAN["Home LAN · 192.168.0.0/24 · no port forwards"]
-        gw["Cox gateway .1<br/>NAT · inbound IPv6 blocked"]
-        sw["TL-SG108E switch"]
-        orion["orion · workstation<br/>kubectl · talosctl · sops"]
-        pi["Raspberry Pi 5 .210<br/>Tailscale · Uptime Kuma"]
-
-        subgraph CL["Talos 1.14 · Kubernetes 1.37 · API VIP .200"]
-            subgraph CP["Control plane · HA, schedulable"]
-                direction LR
-                n1["node-1 .201<br/>i7-7700T · 16GB"]
-                n2["node-2 .202<br/>i5-7500T · 8GB"]
-                n3["node-3 .203<br/>i5-7500T · 8GB"]
-            end
-            subgraph WK["Workers"]
-                direction LR
-                n4["node-4 .204<br/>i5-7500T · 8GB"]
-                n5["node-5 .205<br/>i5-7500T · 8GB"]
-            end
-            subgraph PLAT["Platform"]
-                direction LR
-                argo["Argo CD<br/>app-of-apps · KSOPS"]
-                kyv["Kyverno · Trivy<br/>admission · scans"]
-                cil["Cilium<br/>eBPF · LB .240–.250"]
-                lh["Longhorn<br/>2 replicas"]
-                obs["Prometheus · Grafana<br/>Loki · Alloy"]
-            end
-            blocky["Blocky DNS .241<br/>ad blocking · 2 replicas"]
+    subgraph CL["Talos cluster · Talos 1.14 · Kubernetes 1.37"]
+        direction TB
+        vip{{"API VIP · 192.168.0.200:6443<br/>floats across control planes"}}
+        subgraph CP["Control plane · HA, schedulable"]
+            direction LR
+            n1["node-1 · .201<br/>i7-7700T · 16GB<br/>etcd · API server"]
+            n2["node-2 · .202<br/>i5-7500T · 8GB<br/>etcd · API server"]
+            n3["node-3 · .203<br/>i5-7500T · 8GB<br/>etcd · API server"]
         end
+        subgraph WK["Workers"]
+            direction LR
+            n4["node-4 · .204<br/>i5-7500T · 8GB"]
+            n5["node-5 · .205<br/>i5-7500T · 8GB"]
+        end
+        lb["LoadBalancer pool · .240–.250<br/>Cilium L2 announcements"]
+        blocky["Blocky DNS · .241"]
     end
 
+    internet <--> gw
     gw --- sw
     sw --- orion
-    sw --- CL
-    orion -- "git push · PR" --> gh
-    gh -- "Argo CD pulls main" --> argo
-    orion -- "kubectl · talosctl" --> CP
-    obs -- "alerts" --> tg
-    blocky -- "DoH" --> doh
-    lh -. "planned" .-> b2
-    cf -. "planned" .-> CL
-    pi -. "planned" .-> CL
+    sw --- clients
+    sw --- CP
+    sw --- WK
+    orion -- "kubectl" --> vip
+    vip --> CP
+    lb --> blocky
+    clients -. "planned: router DNS" .-> blocky
 
-    classDef github fill:#24292f,stroke:#24292f,color:#ffffff
-    classDef telegram fill:#229ed9,stroke:#1a7fb0,color:#ffffff
-    classDef dns fill:#99f6e4,stroke:#0d9488,color:#134e4a
+    classDef ext fill:#24292f,stroke:#24292f,color:#ffffff
     classDef netgear fill:#cbd5e1,stroke:#475569,color:#0f172a
     classDef workstation fill:#c7d2fe,stroke:#4f46e5,color:#312e81
     classDef cp fill:#93c5fd,stroke:#1d4ed8,color:#1e3a8a
     classDef worker fill:#86efac,stroke:#15803d,color:#14532d
+    classDef vipc fill:#fde68a,stroke:#d97706,color:#78350f
+    classDef cilium fill:#d8b4fe,stroke:#9333ea,color:#3b0764
+    classDef app fill:#f9a8d4,stroke:#db2777,color:#831843
+
+    class internet ext
+    class gw,sw,clients netgear
+    class orion workstation
+    class n1,n2,n3 cp
+    class n4,n5 worker
+    class vip vipc
+    class lb cilium
+    class blocky app
+
+    style CL fill:#eef2ff,stroke:#4f46e5,stroke-width:2px,color:#312e81
+    style CP fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
+    style WK fill:#dcfce7,stroke:#22c55e,color:#14532d
+```
+
+### Platform
+
+```mermaid
+flowchart TB
+    subgraph GITOPS["GitOps"]
+        direction LR
+        gh["GitHub · main"] --> argo["Argo CD<br/>app-of-apps"]
+        argo --- appsets["ApplicationSets<br/>infrastructure/* · apps/*"]
+        argo --- ksops["KSOPS<br/>decrypts SOPS + age"]
+    end
+
+    subgraph ADM["Admission + security"]
+        direction LR
+        k1["disallow-latest-tag<br/>Enforce"]
+        k2["require-resources<br/>Enforce"]
+        k3["pod-security<br/>Audit"]
+        trivy["Trivy Operator<br/>image + config scans"]
+    end
+
+    subgraph NET["Networking"]
+        direction LR
+        cil["Cilium<br/>eBPF · no kube-proxy"]
+        l2["L2 announcements<br/>LB IPs .240–.250"]
+        hub["Hubble<br/>flow visibility"]
+    end
+
+    subgraph STO["Storage"]
+        direction LR
+        lh["Longhorn<br/>2 replicas per volume"]
+        cnpg["CloudNativePG<br/>Postgres operator"]
+    end
+
+    subgraph APPS["Apps"]
+        direction LR
+        blocky["Blocky DNS · .241<br/>2 replicas · PDB"]
+        planned["labstat · Homepage<br/>planned"]
+    end
+
+    GITOPS --> ADM --> NET --> STO --> APPS
+
+    classDef github fill:#24292f,stroke:#24292f,color:#ffffff
     classDef gitops fill:#fdba74,stroke:#ea580c,color:#7c2d12
-    classDef policy fill:#fca5a5,stroke:#dc2626,color:#7f1d1d
+    classDef enforce fill:#fca5a5,stroke:#dc2626,color:#7f1d1d
+    classDef audit fill:#fef3c7,stroke:#d97706,color:#78350f
     classDef cilium fill:#d8b4fe,stroke:#9333ea,color:#3b0764
     classDef storage fill:#fcd34d,stroke:#d97706,color:#78350f
-    classDef observ fill:#6ee7b7,stroke:#059669,color:#064e3b
     classDef app fill:#f9a8d4,stroke:#db2777,color:#831843
     classDef planned fill:#f8fafc,stroke:#94a3b8,stroke-dasharray:5 5,color:#64748b
 
     class gh github
-    class tg telegram
-    class doh dns
-    class gw,sw netgear
-    class orion workstation
-    class n1,n2,n3 cp
-    class n4,n5 worker
-    class argo gitops
-    class kyv policy
-    class cil cilium
-    class lh storage
-    class obs observ
+    class argo,appsets,ksops gitops
+    class k1,k2,trivy enforce
+    class k3 audit
+    class cil,l2,hub cilium
+    class lh,cnpg storage
     class blocky app
-    class b2,cf,pi planned
+    class planned planned
 
-    style EXT fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
-    style LAN fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
-    style CL fill:#eef2ff,stroke:#4f46e5,stroke-width:2px,color:#312e81
-    style CP fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
-    style WK fill:#dcfce7,stroke:#22c55e,color:#14532d
-    style PLAT fill:#faf5ff,stroke:#a855f7,color:#581c87
-
-    linkStyle 3 stroke:#24292f,stroke-width:2px
-    linkStyle 4 stroke:#ea580c,stroke-width:2px
-    linkStyle 5 stroke:#4f46e5,stroke-width:2px
-    linkStyle 6 stroke:#229ed9,stroke-width:2px
-    linkStyle 7 stroke:#0d9488,stroke-width:2px
+    style GITOPS fill:#fff7ed,stroke:#ea580c,stroke-width:2px,color:#7c2d12
+    style ADM fill:#fef2f2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+    style NET fill:#faf5ff,stroke:#9333ea,stroke-width:2px,color:#3b0764
+    style STO fill:#fffbeb,stroke:#d97706,stroke-width:2px,color:#78350f
+    style APPS fill:#fdf2f8,stroke:#db2777,stroke-width:2px,color:#831843
 ```
 
-Solid = running · dashed = planned
+### Observability
 
-### Detailed diagram
+```mermaid
+flowchart TB
+    subgraph SRC["Sources"]
+        direction LR
+        pods["Pod logs<br/>every container"]
+        ne["node-exporter<br/>all 5 nodes"]
+        ksm["kube-state-metrics"]
+        etcd["etcd · :2381<br/>static scrape"]
+        sm["ServiceMonitors<br/>Blocky · Trivy · CNPG"]
+    end
 
-![Detailed architecture](docs/architecture.drawio.svg)
+    alloy["Alloy · DaemonSet"]
+    loki["Loki · 7-day logs"]
+    prom["Prometheus · 15-day metrics"]
+    graf["Grafana<br/>dashboards + log search"]
+    am["Alertmanager"]
+    tg["Telegram · astro-bot"]
 
-Editable in draw.io or VS Code with the Draw.io Integration extension.
+    pods --> alloy --> loki --> graf
+    ne --> prom
+    ksm --> prom
+    etcd --> prom
+    sm --> prom
+    prom --> graf
+    prom --> am --> tg
+
+    classDef src fill:#e2e8f0,stroke:#475569,color:#0f172a
+    classDef logs fill:#a5f3fc,stroke:#0891b2,color:#164e63
+    classDef metrics fill:#6ee7b7,stroke:#059669,color:#064e3b
+    classDef viz fill:#fdba74,stroke:#ea580c,color:#7c2d12
+    classDef alert fill:#fca5a5,stroke:#dc2626,color:#7f1d1d
+    classDef telegram fill:#229ed9,stroke:#1a7fb0,color:#ffffff
+
+    class pods,ne,ksm,etcd,sm src
+    class alloy,loki logs
+    class prom metrics
+    class graf viz
+    class am alert
+    class tg telegram
+
+    style SRC fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a
+```
 
 ### How a change ships
 
 ```mermaid
-flowchart LR
-    edit["Branch + edit<br/>on orion"] --> pr["Pull request"]
-    pr --> ci["CI<br/>render + kubeconform"]
-    ci --> merge["Squash merge<br/>to main"]
-    merge --> argo["Argo CD<br/>Helm + Kustomize + SOPS"]
-    argo --> kyv{"Kyverno<br/>admission"}
-    kyv -- "pass" --> run["Running"]
-    kyv -- "fail" --> rej["Rejected"]
-    run --> mon["Prometheus + Loki"]
-    mon --> tg["Telegram alert"]
+flowchart TB
+    edit["1 · Branch + edit on orion<br/>./scripts/validate.sh"] --> pr["2 · Pull request"]
+    pr --> ci["3 · GitHub Actions CI<br/>render every app + kubeconform"]
+    ci --> merge["4 · Squash merge to main"]
+    merge --> argo["5 · Argo CD syncs<br/>Helm + Kustomize + SOPS"]
+    argo --> kyv{"6 · Kyverno admission"}
+    kyv -- "pass" --> run["7 · Running<br/>Cilium network · Longhorn disk"]
+    kyv -- "fail" --> rej["Rejected<br/>fix and re-PR"]
+    run --> mon["8 · Watched by<br/>Prometheus + Loki"]
 
     classDef ws fill:#c7d2fe,stroke:#4f46e5,color:#312e81
     classDef github fill:#24292f,stroke:#24292f,color:#ffffff
@@ -134,7 +200,6 @@ flowchart LR
     classDef ok fill:#86efac,stroke:#15803d,color:#14532d
     classDef bad fill:#dc2626,stroke:#7f1d1d,color:#ffffff
     classDef observ fill:#6ee7b7,stroke:#059669,color:#064e3b
-    classDef telegram fill:#229ed9,stroke:#1a7fb0,color:#ffffff
 
     class edit ws
     class pr,ci,merge github
@@ -143,11 +208,15 @@ flowchart LR
     class run ok
     class rej bad
     class mon observ
-    class tg telegram
-
-    linkStyle 6 stroke:#15803d,stroke-width:2px
-    linkStyle 7 stroke:#dc2626,stroke-width:2px
 ```
+
+### Detailed diagram
+
+Everything on one page, including planned pieces. **Click it to open full size and zoom in.**
+
+[![Detailed architecture](docs/architecture.drawio.svg)](docs/architecture.drawio.svg)
+
+Editable in draw.io or VS Code with the Draw.io Integration extension.
 
 ## Design principles
 
