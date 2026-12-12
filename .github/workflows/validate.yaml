@@ -17,4 +17,17 @@ jobs:
           kustomize: "5.8.3"
           helm: "4.3.0"
           kubeconform: "0.8.0"
+      - name: Install kyverno CLI
+        run: curl -sSL https://github.com/kyverno/kyverno/releases/download/v1.19.2/kyverno-cli_v1.19.2_linux_x86_64.tar.gz | sudo tar -xz -C /usr/local/bin kyverno
       - run: ./scripts/validate.sh
+  talos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install talosctl
+        run: |
+          curl -sSL -o talosctl https://github.com/siderolabs/talos/releases/download/v1.14.5/talosctl-linux-amd64
+          sudo install talosctl /usr/local/bin/talosctl
+      - name: Install talhelper
+        run: curl -sSL "https://i.jpillora.com/budimanjojo/talhelper@v3.1.16!" | sudo bash
+      - run: ./scripts/validate-talos.sh
