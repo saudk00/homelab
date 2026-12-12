@@ -84,6 +84,9 @@ alertmanager:
   alertmanagerSpec:
     secrets:
       - alertmanager-telegram
+    resources:
+      requests: {cpu: 10m, memory: 64Mi}
+      limits: {memory: 128Mi}
     storage:
       volumeClaimTemplate:
         spec:
@@ -100,6 +103,11 @@ prometheusOperator:
     resources:
       requests: {cpu: 10m, memory: 32Mi}
       limits: {memory: 64Mi}
+  admissionWebhooks:
+    patch:
+      resources:
+        requests: {cpu: 10m, memory: 32Mi}
+        limits: {memory: 64Mi}
 kube-state-metrics:
   resources:
     requests: {cpu: 10m, memory: 64Mi}
