@@ -8,6 +8,8 @@ helmCharts:
     repo: https://charts.longhorn.io
     version: 1.13.0
     kubeVersion: "1.37.1"
+    apiVersions:
+      - monitoring.coreos.com/v1
     releaseName: longhorn
     namespace: longhorn-system
     valuesFile: values.yaml

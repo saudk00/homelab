@@ -18,3 +18,6 @@ longhornGlobalManager:
     limits: {memory: 256Mi}
 longhornUI:
   replicas: 1
+metrics:
+  serviceMonitor:
+    enabled: true
