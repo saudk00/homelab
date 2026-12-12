@@ -107,6 +107,12 @@ flowchart TB
 
 Solid = running · dashed = planned
 
+### Detailed diagram
+
+![Detailed architecture](docs/architecture.drawio.svg)
+
+Editable in draw.io or VS Code with the Draw.io Integration extension.
+
 ### How a change ships
 
 ```mermaid
@@ -193,23 +199,23 @@ Cluster nodes are Lenovo ThinkCentre M910q mini PCs in a DeskPi RackMate T1 10" 
 
 ```
 homelab/
-├── .github/workflows/      # CI: manifest validation
+├── .github/workflows/          # CI: manifest validation
 ├── docs/
-│   ├── adr/                # Architecture decision records
-│   ├── postmortems/        # Incident write-ups
-│   ├── architecture.drawio # Editable architecture diagram
-│   ├── bootstrap.md        # Bare metal to GitOps runbook
-│   └── network.md          # IP plan
+│   ├── adr/                    # Architecture decision records
+│   ├── postmortems/            # Incident write-ups
+│   ├── architecture.drawio.svg # Editable architecture diagram
+│   ├── bootstrap.md            # Bare metal to GitOps runbook
+│   └── network.md              # IP plan
 ├── kubernetes/
-│   ├── bootstrap/          # Root app, ApplicationSets, repo credentials
-│   ├── infrastructure/     # Platform: Cilium, Argo CD, Longhorn, monitoring, policy
-│   └── apps/               # Workloads: Blocky
-├── scripts/validate.sh     # Renders and validates every app (local + CI)
+│   ├── bootstrap/              # Root app, ApplicationSets, repo credentials
+│   ├── infrastructure/         # Platform: Cilium, Argo CD, Longhorn, monitoring, policy
+│   └── apps/                   # Workloads: Blocky
+├── scripts/validate.sh         # Renders and validates every app (local + CI)
 ├── talos/
-│   ├── talconfig.yaml      # Cluster definition: nodes, IPs, extensions
-│   ├── talsecret.sops.yaml # Encrypted cluster secrets
-│   └── patches/            # Talos machine config patches
-├── .sops.yaml              # Encryption rules (public key only)
+│   ├── talconfig.yaml          # Cluster definition: nodes, IPs, extensions
+│   ├── talsecret.sops.yaml     # Encrypted cluster secrets
+│   └── patches/                # Talos machine config patches
+├── .sops.yaml                  # Encryption rules (public key only)
 └── renovate.json
 ```
 
