@@ -11,18 +11,34 @@ controller:
   resources:
     requests: {cpu: 100m, memory: 768Mi}
     limits: {memory: 1536Mi}
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
 server:
   resources:
     requests: {cpu: 25m, memory: 128Mi}
     limits: {memory: 256Mi}
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
 applicationSet:
   resources:
     requests: {cpu: 10m, memory: 64Mi}
     limits: {memory: 128Mi}
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
 notifications:
   resources:
     requests: {cpu: 10m, memory: 64Mi}
     limits: {memory: 128Mi}
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
 redis:
   resources:
     requests: {cpu: 10m, memory: 64Mi}
@@ -35,6 +51,10 @@ repoServer:
     resources:
       requests: {cpu: 10m, memory: 32Mi}
       limits: {memory: 64Mi}
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
   env:
     - name: XDG_CONFIG_HOME
       value: /.config
