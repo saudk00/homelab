@@ -12,6 +12,13 @@ grafana:
     passwordKey: admin-password
   deploymentStrategy:
     type: Recreate
+  resources:
+    requests: {cpu: 25m, memory: 512Mi}
+    limits: {memory: 1Gi}
+  initChownData:
+    resources:
+      requests: {cpu: 10m, memory: 16Mi}
+      limits: {memory: 32Mi}
   persistence:
     enabled: true
     storageClassName: longhorn
@@ -22,6 +29,9 @@ grafana:
       url: http://loki.monitoring.svc:3100
       access: proxy
   sidecar:
+    resources:
+      requests: {cpu: 10m, memory: 64Mi}
+      limits: {memory: 128Mi}
     dashboards:
       searchNamespace: ALL
 prometheus:
@@ -41,7 +51,7 @@ prometheus:
     resources:
       requests:
         cpu: 250m
-        memory: 1Gi
+        memory: 2Gi
       limits:
         memory: 3Gi
     storageSpec:
@@ -82,3 +92,19 @@ alertmanager:
           resources:
             requests:
               storage: 2Gi
+prometheusOperator:
+  resources:
+    requests: {cpu: 25m, memory: 64Mi}
+    limits: {memory: 256Mi}
+  prometheusConfigReloader:
+    resources:
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {memory: 64Mi}
+kube-state-metrics:
+  resources:
+    requests: {cpu: 10m, memory: 64Mi}
+    limits: {memory: 128Mi}
+prometheus-node-exporter:
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 64Mi}
