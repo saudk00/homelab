@@ -8,5 +8,13 @@ defaultSettings:
   defaultDataPath: /var/lib/longhorn
   storageMinimalAvailablePercentage: 15
   nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
+longhornManager:
+  resources:
+    requests: {cpu: 25m, memory: 192Mi}
+    limits: {memory: 1Gi}
+longhornGlobalManager:
+  resources:
+    requests: {cpu: 10m, memory: 64Mi}
+    limits: {memory: 256Mi}
 longhornUI:
   replicas: 1
