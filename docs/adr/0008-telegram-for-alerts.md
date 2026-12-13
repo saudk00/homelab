@@ -1,14 +1,14 @@
 # 0008: Telegram for alert delivery
 
-**Status:** Accepted · 2026-12-06
+**Status:** Accepted (2026-12-06)
 
 ## Context
 Alertmanager needs to reach a phone reliably, at no cost, with no extra infrastructure in the cluster. Options considered:
-- **iMessage:** no API, not possible.
-- **Discord:** works, but alerts get buried in a chat app used for other things.
-- **ntfy:** good, but self-hosting needs public exposure, and the hosted tier is a third-party relay.
-- **Pushover:** a paid license.
-- **Telegram:** native Alertmanager receiver, free, instant push to iOS.
+- iMessage: no API, not possible.
+- Discord: works, but alerts get buried in a chat app used for other things.
+- ntfy: good, but self-hosting needs public exposure, and the hosted tier is a third-party relay.
+- Pushover: a paid license.
+- Telegram: native Alertmanager receiver, free, instant push to iOS.
 
 ## Decision
 Use Alertmanager's native `telegram_configs` receiver with a dedicated bot (astro-bot).

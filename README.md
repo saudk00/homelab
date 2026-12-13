@@ -1,10 +1,10 @@
 # homelab
 
-Production-grade Kubernetes platform on bare metal. Built on Talos Linux, managed entirely through GitOps, with a highly available control plane, replicated storage, full observability, enforced admission policy, and vulnerability scanning.
+My home Kubernetes cluster: five Lenovo mini PCs running Talos Linux, managed with Argo CD. Cilium for networking, Longhorn for storage, Prometheus, Grafana and Loki for monitoring, Kyverno for policy.
 
-Every node, every app, and every config lives in this repo. If every machine died tomorrow, the whole platform can be rebuilt from Git.
+Everything that runs on the cluster is defined in this repo, so the whole thing can be rebuilt from Git.
 
-> **Status:** live since 2026-11-29 · 5 nodes · ~100 pods · 14 Argo CD apps · every change shipped through PR + CI
+Running since November 29, 2026.
 
 ## Architecture
 
@@ -13,28 +13,28 @@ Every node, every app, and every config lives in this repo. If every machine die
 ```mermaid
 %%{init: {'theme': 'dark'}}%%
 flowchart TB
-    internet(["Internet<br/>GitHub · Telegram · DoH · registries"])
-    gw["Cox gateway · 192.168.0.1<br/>NAT · no port forwards<br/>inbound IPv6 blocked"]
+    internet(["Internet<br/>GitHub, Telegram, DoH, registries"])
+    gw["Cox gateway, 192.168.0.1<br/>NAT, no port forwards<br/>inbound IPv6 blocked"]
     sw["TL-SG108E<br/>8-port gigabit switch"]
-    orion["orion · admin workstation<br/>kubectl · talosctl · sops · helm"]
-    clients["LAN clients<br/>phones · laptops · TVs"]
+    orion["orion, admin workstation<br/>kubectl, talosctl, sops, helm"]
+    clients["LAN clients<br/>phones, laptops, TVs"]
 
-    subgraph CL["Talos cluster · Talos 1.14 · Kubernetes 1.37"]
+    subgraph CL["Talos cluster, Talos 1.14, Kubernetes 1.37"]
         direction TB
-        vip{{"API VIP · 192.168.0.200:6443<br/>floats across control planes"}}
-        subgraph CP["Control plane · HA, schedulable"]
+        vip{{"API VIP, 192.168.0.200:6443<br/>floats across control planes"}}
+        subgraph CP["Control plane, HA, schedulable"]
             direction LR
-            n1["node-1 · .201<br/>i7-7700T · 16GB<br/>etcd · API server"]
-            n2["node-2 · .202<br/>i5-7500T · 8GB<br/>etcd · API server"]
-            n3["node-3 · .203<br/>i5-7500T · 8GB<br/>etcd · API server"]
+            n1["node-1, .201<br/>i7-7700T, 16GB<br/>etcd, API server"]
+            n2["node-2, .202<br/>i5-7500T, 8GB<br/>etcd, API server"]
+            n3["node-3, .203<br/>i5-7500T, 8GB<br/>etcd, API server"]
         end
         subgraph WK["Workers"]
             direction LR
-            n4["node-4 · .204<br/>i5-7500T · 8GB"]
-            n5["node-5 · .205<br/>i5-7500T · 8GB"]
+            n4["node-4, .204<br/>i5-7500T, 8GB"]
+            n5["node-5, .205<br/>i5-7500T, 8GB"]
         end
-        lb["LoadBalancer pool · .240–.250<br/>Cilium L2 announcements"]
-        blocky["Blocky DNS · .241"]
+        lb["LoadBalancer pool, .240-.250<br/>Cilium L2 announcements"]
+        blocky["Blocky DNS, .241"]
     end
 
     internet <--> gw
@@ -78,8 +78,8 @@ flowchart TB
 flowchart TB
     subgraph GITOPS["GitOps"]
         direction LR
-        gh["GitHub · main"] --> argo["Argo CD<br/>app-of-apps"]
-        argo --- appsets["ApplicationSets<br/>infrastructure/* · apps/*"]
+        gh["GitHub, main"] --> argo["Argo CD<br/>app-of-apps"]
+        argo --- appsets["ApplicationSets<br/>infrastructure/*, apps/*"]
         argo --- ksops["KSOPS<br/>decrypts SOPS + age"]
     end
 
@@ -93,8 +93,8 @@ flowchart TB
 
     subgraph NET["Networking"]
         direction LR
-        cil["Cilium<br/>eBPF · no kube-proxy"]
-        l2["L2 announcements<br/>LB IPs .240–.250"]
+        cil["Cilium<br/>eBPF, no kube-proxy"]
+        l2["L2 announcements<br/>LB IPs .240-.250"]
         hub["Hubble<br/>flow visibility"]
     end
 
@@ -106,8 +106,8 @@ flowchart TB
 
     subgraph APPS["Apps"]
         direction LR
-        blocky["Blocky DNS · .241<br/>2 replicas · PDB"]
-        planned["labstat · Homepage<br/>planned"]
+        blocky["Blocky DNS, .241<br/>2 replicas, PDB"]
+        planned["labstat, Homepage<br/>planned"]
     end
 
     GITOPS --> ADM --> NET --> STO --> APPS
@@ -147,16 +147,16 @@ flowchart TB
         pods["Pod logs<br/>every container"]
         ne["node-exporter<br/>all 5 nodes"]
         ksm["kube-state-metrics"]
-        etcd["etcd · :2381<br/>static scrape"]
-        sm["ServiceMonitors<br/>Blocky · Trivy · CNPG"]
+        etcd["etcd, :2381<br/>static scrape"]
+        sm["ServiceMonitors<br/>Blocky, Trivy, CNPG"]
     end
 
-    alloy["Alloy · DaemonSet"]
-    loki["Loki · 7-day logs"]
-    prom["Prometheus · 15-day metrics"]
+    alloy["Alloy, DaemonSet"]
+    loki["Loki, 7-day logs"]
+    prom["Prometheus, 15-day metrics"]
     graf["Grafana<br/>dashboards + log search"]
     am["Alertmanager"]
-    tg["Telegram · astro-bot"]
+    tg["Telegram, astro-bot"]
 
     pods --> alloy --> loki --> graf
     ne --> prom
@@ -188,14 +188,14 @@ flowchart TB
 ```mermaid
 %%{init: {'theme': 'dark'}}%%
 flowchart TB
-    edit["1 · Branch + edit on orion<br/>./scripts/validate.sh"] --> pr["2 · Pull request"]
-    pr --> ci["3 · GitHub Actions CI<br/>render every app + kubeconform"]
-    ci --> merge["4 · Squash merge to main"]
-    merge --> argo["5 · Argo CD syncs<br/>Helm + Kustomize + SOPS"]
-    argo --> kyv{"6 · Kyverno admission"}
-    kyv -- "pass" --> run["7 · Running<br/>Cilium network · Longhorn disk"]
+    edit["Step 1: Branch + edit on orion<br/>./scripts/validate.sh"] --> pr["Step 2: Pull request"]
+    pr --> ci["Step 3: GitHub Actions CI<br/>render every app + kubeconform"]
+    ci --> merge["Step 4: Squash merge to main"]
+    merge --> argo["Step 5: Argo CD syncs<br/>Helm + Kustomize + SOPS"]
+    argo --> kyv{"Step 6: Kyverno admission"}
+    kyv -- "pass" --> run["Step 7: Running<br/>Cilium network, Longhorn disk"]
     kyv -- "fail" --> rej["Rejected<br/>fix and re-PR"]
-    run --> mon["8 · Watched by<br/>Prometheus + Loki"]
+    run --> mon["Step 8: Watched by<br/>Prometheus + Loki"]
 
     classDef ws fill:#312e81,stroke:#818cf8,color:#e0e7ff
     classDef github fill:#161b22,stroke:#8b949e,color:#f0f6fc
@@ -241,8 +241,8 @@ Editable in draw.io or VS Code with the Draw.io Integration extension.
 | node-3 | Control plane | i5-7500T | 8GB DDR4 | 256GB NVMe |
 | node-4 | Worker | i5-7500T | 8GB DDR4 | 256GB NVMe |
 | node-5 | Worker | i5-7500T | 8GB DDR4 | 256GB NVMe |
-| orion | Admin workstation | Ryzen 9 · RTX 5080 | 128GB DDR5 | 4TB NVMe |
-| Raspberry Pi 5 | Edge: VPN, uptime *(planned)* | Cortex-A76 | — | — |
+| orion | Admin workstation | Ryzen 9, RTX 5080 | 128GB DDR5 | 4TB NVMe |
+| Raspberry Pi 5 | Edge: VPN, uptime *(planned)* | Cortex-A76 | - | - |
 
 Cluster nodes are Lenovo ThinkCentre M910q mini PCs in a DeskPi RackMate T1 10" rack, wired to a TL-SG108E gigabit switch.
 
@@ -258,7 +258,7 @@ Cluster nodes are Lenovo ThinkCentre M910q mini PCs in a DeskPi RackMate T1 10" 
 | Storage | Longhorn | 2 replicas per volume across nodes |
 | Database | CloudNativePG | Operator installed, ready for workloads |
 | Metrics | Prometheus + metrics-server | 15-day retention, `kubectl top`, etcd scraped directly |
-| Alerting | Alertmanager → Telegram | Pages a phone, resolves automatically |
+| Alerting | Alertmanager to Telegram | Pages a phone, resolves automatically |
 | Dashboards | Grafana | Metrics and logs in one place |
 | Logs | Loki + Alloy | 7-day cluster-wide log aggregation |
 | Policy | Kyverno | `disallow-latest-tag` + `require-resources` enforced, pod security in audit |
@@ -307,7 +307,7 @@ homelab/
 - [x] Cilium with L2 LoadBalancer IPs, Argo CD app-of-apps with KSOPS
 - [x] Longhorn, CloudNativePG operator
 - [x] Prometheus, Grafana, Loki, Alloy, etcd monitoring
-- [x] Alertmanager → Telegram
+- [x] Alertmanager to Telegram
 - [x] metrics-server with real kubelet serving certificates
 - [x] Resource requests and limits on every workload, sized from live metrics
 - [x] Kyverno `disallow-latest-tag` and `require-resources` enforced

@@ -1,6 +1,6 @@
 # 0007: Scrape etcd with a static Prometheus config
 
-**Status:** Accepted · 2026-11-29
+**Status:** Accepted (2026-11-29)
 
 ## Context
 kube-prometheus-stack finds etcd through a headless Service, plus a ServiceMonitor that selects etcd pods. On Talos, etcd runs as a host service, not a pod, so the selector matches nothing and the etcd dashboards stay empty.
