@@ -1,0 +1,27 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: vpol-require-resources
+  annotations:
+    policies.kyverno.io/title: Require resource requests and limits
+    policies.kyverno.io/description: Every container needs CPU and memory requests and a memory limit so one app cannot starve a node.
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  matchConditions:
+    - name: skip-longhorn
+      expression: request.namespace != 'longhorn-system'
+  validations:
+    - expression: >-
+        object.spec.containers.all(c,
+          has(c.resources) &&
+          has(c.resources.requests) && has(c.resources.limits) &&
+          'cpu' in c.resources.requests &&
+          'memory' in c.resources.requests &&
+          'memory' in c.resources.limits)
+      message: CPU and memory requests and a memory limit are required.
