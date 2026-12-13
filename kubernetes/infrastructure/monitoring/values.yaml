@@ -25,6 +25,9 @@ grafana:
     enabled: true
     storageClassName: longhorn
     size: 5Gi
+    extraPvcLabels:
+      recurring-job.longhorn.io/source: enabled
+      recurring-job-group.longhorn.io/backup: enabled
   additionalDataSources:
     - name: Loki
       type: loki

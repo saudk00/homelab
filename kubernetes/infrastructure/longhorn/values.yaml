@@ -21,3 +21,7 @@ longhornUI:
 metrics:
   serviceMonitor:
     enabled: true
+defaultBackupStore:
+  backupTarget: s3://homelab-longhorn@auto/
+  backupTargetCredentialSecret: r2-backup
+  pollInterval: 1800

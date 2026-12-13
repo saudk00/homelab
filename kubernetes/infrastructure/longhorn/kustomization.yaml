@@ -4,6 +4,9 @@ resources:
   - namespace.yaml
   - limitrange.yaml
   - networkpolicy-allow-prometheus.yaml
+  - recurringjob-backup.yaml
+generators:
+  - secret-generator.yaml
 helmCharts:
   - name: longhorn
     repo: https://charts.longhorn.io
