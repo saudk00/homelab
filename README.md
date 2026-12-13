@@ -79,7 +79,7 @@ Cluster nodes are Lenovo ThinkCentre M910q mini PCs in a DeskPi RackMate T1 10" 
 | Alerting | Alertmanager to Telegram | Pages a phone, resolves automatically |
 | Dashboards | Grafana | Metrics and logs in one place |
 | Logs | Loki + Alloy | 7-day cluster-wide log aggregation |
-| Policy | Kyverno | `disallow-latest-tag` + `require-resources` enforced, pod security in audit |
+| Policy | Kyverno 1.20, Talos PSA | `disallow-latest-tag` + `require-resources` as ValidatingPolicy (Deny), pod security via Talos PSA |
 | Vulnerabilities | Trivy Operator | Continuous image and config scanning |
 | Certificates | kubelet-serving-cert-approver | Real kubelet TLS, no `--kubelet-insecure-tls` |
 | DNS / ad blocking | Blocky | 2 replicas on a LAN LoadBalancer IP |
