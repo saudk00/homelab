@@ -4,3 +4,5 @@ resources:
   - disallow-latest-tag.yaml
   - require-resources.yaml
   - pod-security-restricted.yaml
+  - vpol-disallow-latest-tag.yaml
+  - vpol-require-resources.yaml
