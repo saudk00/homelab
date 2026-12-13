@@ -1,6 +1,6 @@
 # 0009: SOPS + age + KSOPS for secrets in Git
 
-**Status:** Accepted · 2026-11-10
+**Status:** Accepted (2026-11-10)
 
 ## Context
 GitOps means the cluster has to be rebuildable from Git alone, and that includes secrets: the Talos cluster secrets, the Grafana admin password and the Telegram bot token. Plaintext in Git is out. External secret stores (Vault, a cloud KMS) add infrastructure and a dependency that has to exist before the cluster can bootstrap.

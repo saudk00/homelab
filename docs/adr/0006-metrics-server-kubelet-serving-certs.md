@@ -1,6 +1,6 @@
 # 0006: metrics-server with real kubelet serving certificates
 
-**Status:** Accepted · 2026-12-07
+**Status:** Accepted (2026-12-07)
 
 ## Context
 metrics-server needs to scrape every kubelet over TLS. By default, Talos kubelets serve a self-signed certificate that the cluster CA never signed, so metrics-server can't verify them. The common shortcut is `--kubelet-insecure-tls`, which turns off certificate checking for every node.
