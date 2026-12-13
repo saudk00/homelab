@@ -49,6 +49,6 @@ The mistake would have been caught by a dry run on node-2: it would have shown t
 ## Action items
 - [x] Apply configs one node at a time with a dry run each, and check the file name matches the IP (talos-upgrade runbook)
 - [ ] Script `talhelper gencommand apply` so node/file pairs are never typed by hand, with a dry run per node first
-- [ ] Shorter Alertmanager Telegram template so messages fit the limit
-- [ ] Alertmanager inhibit rules: etcdInsufficientMembers silences the per-member etcd alerts
+- [x] Shorter Alertmanager Telegram template so messages fit the limit (PR #78)
+- [x] Alertmanager inhibit rules: etcdInsufficientMembers silences the per-member etcd alerts (PR #78)
 - [ ] Record each node's MAC address in docs/network.md so machines can be identified without relying on CPU model
