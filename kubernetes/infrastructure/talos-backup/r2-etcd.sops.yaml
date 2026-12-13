@@ -1,0 +1,24 @@
+apiVersion: v1
+data:
+    AWS_ACCESS_KEY_ID: ENC[AES256_GCM,data:wxOAa17KWHVW6isk/LcbiD0O0rHblg1T5//ua0oWLNN3TxB1QCa/kR30dfA=,iv:F47kIKJlTmir5elAsjCPlEcYArhykKJfodzLRrVjaKc=,tag:EzHFEK4NUUXGf1Zor0P6/Q==,type:str]
+    AWS_SECRET_ACCESS_KEY: ENC[AES256_GCM,data:kcY3bN+hTm0Fqnk4SkDRTv5K3UzFrNCNBG+L0sQhPHFv6hlCjYl4OnmDZ2WlZ/qjn79ocg5pwX6m7qqtj38ceplUUTKipPpPyizRebf+Ub44JO8beZFZQQ==,iv:H0QV9wl5tS5ENL5wAQ2ntH9Zrtss2wV3SFHJ+qBxJQE=,tag:QYbrNjPFZQrna/lKuOBLNA==,type:str]
+    CUSTOM_S3_ENDPOINT: ENC[AES256_GCM,data:nHpyiUWZIWHj9uWwDI7pd1V5EdCICxOmFN+QtJIRCiocUeU4YZXCVtGOBMsbi/VDqxpafNfIkA9V4OUdGGMdMP+GWc1alkxhBFMObzdtxdF8ozadgEW6OQ==,iv:EAZ5KzXaBYRcVV9ByjgfVFXFMmgDxQYD2q6/lGfc7+I=,tag:4f6a67xCjCtmrRcVU4uSmw==,type:str]
+kind: Secret
+metadata:
+    name: r2-etcd
+    namespace: talos-backup
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBFMjdTb2hMR2dPUHV4aXQx
+            V3BxQTFzWTV3MVVURGovbjBEMTQvSFJuK1NvCnc3UU1VUFpsR25vNmtBcGVsclJR
+            ei91VVo2V2s3RkpaY3RiUHVKRUhSRDQKLS0tIFNvbjZzTFNTWGYvY3gwRTNzenZh
+            a0Y1Wm9ESTZVU1llemxMYVA1QzJ1OFkK20H+b1fxG/42EFXOFNO7fXFOCUjvmmyB
+            LIKyZb4Z3YiwY+cfMNan9TBiWGfvPpDxc17AiyV+YtRCwOwxoUha/g==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1awqaxv630kkhpryx5y3wcm49ph803xdyh762vxzw5lldgxng8ussc0nz7r
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-13T18:22:18Z"
+    mac: ENC[AES256_GCM,data:9e7DAUsz8/8Hzv5dc/Q1Y/dWcheg1U4OgBSNfvCz4phq2jHwqbFeTSheGtGKqnXUWKqET89dhhFp6toaqeOLMLhknCLJZI3aZUxm1xCqiEK8hMk9ogWn2+4BOf87JJG5m7JTQESD48FLNZzkfYJ7+P4olag5WM5F6r9OAKjgNYQ=,iv:z9Aes9P/EEYAH6zlIxxZMBfPhQaKn+03BIxj2sR1lNc=,tag:Y728GpN4NFceCK6jrAs3Qw==,type:str]
+    version: 3.13.3
