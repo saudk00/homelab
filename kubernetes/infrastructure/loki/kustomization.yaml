@@ -3,7 +3,7 @@ kind: Kustomization
 helmCharts:
   - name: loki
     repo: https://grafana.github.io/helm-charts
-    version: 7.6.0
+    version: 7.7.0
     kubeVersion: "1.37.1"
     apiVersions:
       - monitoring.coreos.com/v1
