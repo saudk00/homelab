@@ -93,11 +93,9 @@ kubectl -n argocd exec deploy/argocd-repo-server -- kustomize version
 kubectl -n argocd exec deploy/argocd-repo-server -- which ksops
 ```
 
-## 7. Give Argo CD read access to this repo
+## 7. Repo access
 
-```bash
-sops -d kubernetes/bootstrap/argocd-repo.sops.yaml | kubectl apply -f -
-```
+Nothing to do. The repo is public, so Argo CD reads it over HTTPS with no credentials.
 
 ## 8. Hand control to Git
 
