@@ -54,16 +54,6 @@
     {
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
-    },
-    {
-      "description": "Hold: Kyverno 1.20 stops executing ClusterPolicy. Remove after migrating to ValidatingPolicy.",
-      "matchDepNames": ["kyverno"],
-      "allowedVersions": "<3.10.0"
-    },
-    {
-      "description": "Hold: keep the CI kyverno CLI on 1.19 until the policy migration lands.",
-      "matchDepNames": ["kyverno/kyverno"],
-      "allowedVersions": "<1.20.0"
     }
   ]
 }

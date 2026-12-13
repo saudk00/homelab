@@ -34,7 +34,7 @@ for dir in kubernetes/infrastructure/*/ kubernetes/apps/*/; do
   if [[ " ${POLICY_SKIP[*]} " == *" $name "* ]]; then
     echo "    policy check skipped (excluded in-cluster)"
   else
-    kyverno apply "$out/policies.yaml" --resource "$out/$name.yaml" --audit-warn 2>&1 | grep -v "ClusterPolicy is deprecated" || status=1
+    kyverno apply "$out/policies.yaml" --resource "$out/$name.yaml" --audit-warn || status=1
   fi
 done
 
