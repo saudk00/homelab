@@ -79,6 +79,22 @@ alertmanager:
         - receiver: "null"
           matchers:
             - alertname = "InfoInhibitor"
+    inhibit_rules:
+      # chart defaults, kept because setting inhibit_rules replaces them
+      - source_matchers: ['severity = critical']
+        target_matchers: ['severity =~ warning|info']
+        equal: [namespace, alertname]
+      - source_matchers: ['severity = warning']
+        target_matchers: ['severity = info']
+        equal: [namespace, alertname]
+      - source_matchers: ['alertname = InfoInhibitor']
+        target_matchers: ['severity = info']
+        equal: [namespace]
+      - target_matchers: ['alertname = InfoInhibitor']
+      # quorum loss already explains the per-member etcd alerts (postmortem 2026-12-13)
+      - source_matchers: ['alertname = etcdInsufficientMembers']
+        target_matchers: ['alertname =~ etcdNoLeader|etcdMembersDown|etcdHighNumberOfFailedGRPCRequests|etcdHighNumberOfLeaderChanges|etcdGRPCRequestsSlow']
+        equal: [job]
     receivers:
       - name: "null"
       - name: telegram
@@ -86,6 +102,10 @@ alertmanager:
           - bot_token_file: /etc/alertmanager/secrets/alertmanager-telegram/bot-token
             chat_id: 6778151682
             send_resolved: true
+            message: |-
+              {{ .Status | toUpper }}: {{ .CommonLabels.alertname }} ({{ len .Alerts }})
+              {{ range .Alerts }}- [{{ .Labels.severity }}] {{ .Annotations.summary | html }}{{ if .Labels.instance }} ({{ .Labels.instance }}){{ end }}{{ if .Labels.namespace }} ns={{ .Labels.namespace }}{{ end }}
+              {{ end }}
   alertmanagerSpec:
     secrets:
       - alertmanager-telegram
