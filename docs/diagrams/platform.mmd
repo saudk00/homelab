@@ -1,0 +1,61 @@
+%%{init: {'theme': 'dark'}}%%
+flowchart TB
+    subgraph GITOPS["GitOps"]
+        direction LR
+        gh["GitHub, main"] --> argo["Argo CD<br/>app-of-apps"]
+        argo --- appsets["ApplicationSets<br/>infrastructure/*, apps/*"]
+        argo --- ksops["KSOPS<br/>decrypts SOPS + age"]
+    end
+
+    subgraph ADM["Admission + security"]
+        direction LR
+        k1["disallow-latest-tag<br/>Enforce"]
+        k2["require-resources<br/>Enforce"]
+        k3["pod-security<br/>Audit"]
+        trivy["Trivy Operator<br/>image + config scans"]
+    end
+
+    subgraph NET["Networking"]
+        direction LR
+        cil["Cilium<br/>eBPF, no kube-proxy"]
+        l2["L2 announcements<br/>LB IPs .240-.250"]
+        hub["Hubble<br/>flow visibility"]
+    end
+
+    subgraph STO["Storage"]
+        direction LR
+        lh["Longhorn<br/>2 replicas per volume"]
+        cnpg["CloudNativePG<br/>Postgres operator"]
+    end
+
+    subgraph APPS["Apps"]
+        direction LR
+        blocky["Blocky DNS, .241<br/>2 replicas, PDB"]
+        planned["labstat, Homepage<br/>planned"]
+    end
+
+    GITOPS --> ADM --> NET --> STO --> APPS
+
+    classDef github fill:#161b22,stroke:#8b949e,color:#f0f6fc
+    classDef gitops fill:#7c2d12,stroke:#fb923c,color:#ffedd5
+    classDef enforce fill:#7f1d1d,stroke:#f87171,color:#fee2e2
+    classDef audit fill:#713f12,stroke:#facc15,color:#fef9c3
+    classDef cilium fill:#4c1d95,stroke:#c084fc,color:#f3e8ff
+    classDef storage fill:#78350f,stroke:#fbbf24,color:#fef3c7
+    classDef app fill:#831843,stroke:#f472b6,color:#fce7f3
+    classDef planned fill:#0d1117,stroke:#6b7280,stroke-dasharray:5 5,color:#9ca3af
+
+    class gh github
+    class argo,appsets,ksops gitops
+    class k1,k2,trivy enforce
+    class k3 audit
+    class cil,l2,hub cilium
+    class lh,cnpg storage
+    class blocky app
+    class planned planned
+
+    style GITOPS fill:#1c0f05,stroke:#fb923c,stroke-width:2px,color:#fed7aa
+    style ADM fill:#1c0808,stroke:#f87171,stroke-width:2px,color:#fecaca
+    style NET fill:#160a26,stroke:#c084fc,stroke-width:2px,color:#e9d5ff
+    style STO fill:#1c1404,stroke:#fbbf24,stroke-width:2px,color:#fde68a
+    style APPS fill:#1c0611,stroke:#f472b6,stroke-width:2px,color:#fbcfe8

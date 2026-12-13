@@ -1,0 +1,26 @@
+%%{init: {'theme': 'dark'}}%%
+flowchart TB
+    edit["Step 1: Branch + edit on orion<br/>./scripts/validate.sh"] --> pr["Step 2: Pull request"]
+    pr --> ci["Step 3: GitHub Actions CI<br/>render every app + kubeconform"]
+    ci --> merge["Step 4: Squash merge to main"]
+    merge --> argo["Step 5: Argo CD syncs<br/>Helm + Kustomize + SOPS"]
+    argo --> kyv{"Step 6: Kyverno admission"}
+    kyv -- "pass" --> run["Step 7: Running<br/>Cilium network, Longhorn disk"]
+    kyv -- "fail" --> rej["Rejected<br/>fix and re-PR"]
+    run --> mon["Step 8: Watched by<br/>Prometheus + Loki"]
+
+    classDef ws fill:#312e81,stroke:#818cf8,color:#e0e7ff
+    classDef github fill:#161b22,stroke:#8b949e,color:#f0f6fc
+    classDef gitops fill:#7c2d12,stroke:#fb923c,color:#ffedd5
+    classDef policy fill:#7f1d1d,stroke:#f87171,color:#fee2e2
+    classDef ok fill:#14532d,stroke:#4ade80,color:#dcfce7
+    classDef bad fill:#991b1b,stroke:#f87171,color:#ffffff
+    classDef observ fill:#064e3b,stroke:#34d399,color:#d1fae5
+
+    class edit ws
+    class pr,ci,merge github
+    class argo gitops
+    class kyv policy
+    class run ok
+    class rej bad
+    class mon observ
