@@ -20,6 +20,7 @@ controlPlane:
     - "@./patches/disable-kube-proxy.yaml"
     - "@./patches/controlplane-metrics.yaml"
     - "@./patches/etcd-metrics.yaml"
+    - "@./patches/talos-api-access.yaml"
   schematic:
     customization:
       systemExtensions:
