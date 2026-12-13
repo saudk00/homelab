@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: git@github.com:saudk00/homelab.git
+    repoURL: https://github.com/saudk00/homelab.git
     targetRevision: main
     path: kubernetes/bootstrap/appsets
   destination:
