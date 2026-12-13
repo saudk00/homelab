@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: argocd-alerts
+  namespace: argocd
+spec:
+  groups:
+    - name: argocd
+      rules:
+        - alert: ArgoAppOutOfSync
+          expr: argocd_app_info{sync_status!="Synced"} == 1
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Argo app {{ $labels.name }} is {{ $labels.sync_status }}"
+            description: "{{ $labels.name }} has not been Synced for 30 minutes. Check: kubectl -n argocd get app {{ $labels.name }}"
+        - alert: ArgoAppUnhealthy
+          expr: argocd_app_info{health_status!~"Healthy|Progressing"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Argo app {{ $labels.name }} is {{ $labels.health_status }}"
+            description: "{{ $labels.name }} has been {{ $labels.health_status }} for 15 minutes. Check: kubectl -n argocd get app {{ $labels.name }}"
