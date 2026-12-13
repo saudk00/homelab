@@ -6,7 +6,7 @@ helmCharts:
   - name: cloudnative-pg
     repo: https://cloudnative-pg.github.io/charts
     version: 0.30.0
-    kubeVersion: "1.37.1"
+    kubeVersion: "1.37.4"
     releaseName: cnpg
     namespace: cnpg-system
     valuesFile: values.yaml

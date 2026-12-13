@@ -4,7 +4,7 @@ helmCharts:
   - name: metrics-server
     repo: https://kubernetes-sigs.github.io/metrics-server/
     version: 3.14.0
-    kubeVersion: "1.37.1"
+    kubeVersion: "1.37.4"
     releaseName: metrics-server
     namespace: kube-system
     valuesFile: values.yaml

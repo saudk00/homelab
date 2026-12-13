@@ -2,7 +2,7 @@ clusterName: homelab
 # renovate: datasource=github-releases depName=siderolabs/talos
 talosVersion: v1.14.8
 # renovate: datasource=github-releases depName=kubernetes/kubernetes
-kubernetesVersion: v1.37.1
+kubernetesVersion: v1.37.4
 endpoint: https://192.168.0.200:6443
 allowSchedulingOnControlPlanes: true
 additionalApiServerCertSans:
