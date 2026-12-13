@@ -97,3 +97,40 @@ Worst case for etcd, restore from the snapshot with `talosctl bootstrap --recove
     kubectl get applications -n argocd
 
 Update the local talosctl to the same version.
+
+# Kubernetes upgrade
+
+First used for v1.37.1 to v1.37.4 on 2026-12-12 (PR #67). About 10 minutes, no reboots, no downtime.
+
+Do the Talos upgrade first if both are pending. Talos checks that the new Kubernetes version is supported before it starts.
+
+## Steps
+
+Same pre-flight as above, plus a snapshot:
+
+    talosctl -n 192.168.0.201 etcd snapshot ~/etcd-before-k8s-<version>.db
+
+Tick the Kubernetes item on the Dependency Dashboard. The PR changes `kubernetesVersion` in `talos/talconfig.yaml` and the `kubeVersion` pin in every kustomization. Merge it after CI. The talconfig change matters: if it stays on the old version, the next `talhelper genconfig` and `apply-config` would downgrade the cluster.
+
+    git pull
+    cd talos
+    talhelper genconfig
+    talhelper gencommand upgrade-k8s
+
+Run the printed command with `--dry-run` first. It lists every change, including any diff to the bootstrap manifests (CoreDNS etc.). Then run it for real. `--nodes` is only where talosctl connects, the upgrade covers every node.
+
+It updates kube-apiserver, kube-controller-manager and kube-scheduler on each control plane one at a time, then the kubelet on every node. Pods keep running. "config version mismatch" and "pod is not ready" while it waits are normal.
+
+## Verify
+
+    kubectl get nodes
+    kubectl version
+    kubectl -n kube-system get pods -l tier=control-plane
+    kubectl -n kube-system rollout status deploy/coredns
+    kubectl -n kube-system get ds kube-proxy
+    kubectl top nodes
+    kubectl -n longhorn-system get volumes.longhorn.io
+    talosctl -n 192.168.0.201 health
+    kubectl get applications -n argocd
+
+kube-proxy should be NotFound, Cilium replaces it. `kubectl top` working means metrics-server still trusts the kubelet certs.
