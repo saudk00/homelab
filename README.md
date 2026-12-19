@@ -131,7 +131,7 @@ homelab/
 │   ├── bootstrap/              # Root app and ApplicationSets
 │   ├── infrastructure/         # Platform: Cilium, Argo CD, Longhorn, monitoring, policy, backups
 │   └── apps/                   # Workloads: Blocky
-├── scripts/                    # validate.sh, validate-talos.sh, talos-apply.sh, render-diagrams.sh
+├── scripts/                    # validate.sh, validate-talos.sh, talos-apply.sh, smoke-test.sh, render-diagrams.sh
 ├── talos/
 │   ├── talconfig.yaml          # Cluster definition: nodes, IPs, extensions
 │   ├── talsecret.sops.yaml     # Encrypted cluster secrets
@@ -167,10 +167,10 @@ homelab/
 - [x] Renovate tracking charts, images, Talos and Kubernetes
 - [x] Blocky in-cluster DNS ad blocking
 - [x] All nodes upgraded to 16GB RAM
+- [x] Backup freshness alerts and a cluster smoke-test script
 
 **Next**
 - [ ] Own router and a separate lab subnet, with a full rebuild from Git as a disaster-recovery drill
-- [ ] Backup freshness alerts and a cluster smoke-test script
 - [ ] Default-deny network policies with Cilium
 - [ ] Tailscale for remote access, Blocky as DNS for personal devices
 - [ ] Domain, cert-manager and Cloudflare Tunnel
