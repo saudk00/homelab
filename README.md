@@ -39,6 +39,12 @@ Argo CD runs two ApplicationSets from `kubernetes/bootstrap/`. Each one generate
 
 ## Architecture
 
+### Overview
+
+[![overview](docs/diagrams/overview.png)](docs/diagrams/overview.png?raw=1)
+
+<sub>Click to open full size. Source: [docs/diagrams/overview.d2](docs/diagrams/overview.d2), rendered with `scripts/render-diagrams.sh`.</sub>
+
 ### Network
 
 ![network](docs/diagrams/network.png)
