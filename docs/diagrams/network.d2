@@ -1,0 +1,47 @@
+# Physical network and cluster addresses. Everything sits on one /24 behind the ISP gateway.
+# The dashed card is planned: a lab router that gives the cluster its own subnet.
+direction: down
+...@theme
+(** -> **)[*].style: {stroke: "#8b5cf6"; font-color: "#a9a3bd"; font-size: 14}
+(** <- **)[*].style: {stroke: "#8b5cf6"; font-color: "#a9a3bd"; font-size: 14}
+
+internet: Internet {class: text}
+gateway: "ISP gateway\n192.168.0.1, NAT" {class: text}
+router: "MikroTik hEX\nplanned: lab subnet" {class: aside; icon: ${di}/mikrotik-light.svg}
+switch: "TL-SG108E\n8-port gigabit" {class: card; icon: ${di}/tp-link.svg}
+workstation: "Workstation\ntalosctl, kubectl" {class: text}
+
+cp: "Control plane, schedulable" {
+  class: group
+  grid-rows: 1
+  grid-gap: 16
+  n1: "node-1\n.201" {class: card; icon: ${di}/talos.svg}
+  n2: "node-2\n.202" {class: card; icon: ${di}/talos.svg}
+  n3: "node-3\n.203" {class: card; icon: ${di}/talos.svg}
+}
+
+workers: Workers {
+  class: group
+  grid-rows: 1
+  grid-gap: 16
+  n4: "node-4\n.204" {class: card; icon: ${di}/talos.svg}
+  n5: "node-5\n.205" {class: card; icon: ${di}/talos.svg}
+}
+
+vips: "Virtual addresses, announced by the nodes" {
+  class: group
+  grid-rows: 1
+  grid-gap: 16
+  api: "Kubernetes API VIP\n.200:6443" {class: card; icon: ${di}/kubernetes.svg}
+  lb: "LoadBalancer pool\n.240 to .250" {class: card; icon: ${di}/cilium.svg}
+  dns: "Blocky DNS\n.241" {class: card; icon: ${di}/blocky.svg}
+}
+
+internet -> gateway
+gateway -> switch
+gateway -> router: planned {class: control}
+switch -> workstation
+switch -> cp
+switch -> workers
+cp -> vips
+workers -> vips
