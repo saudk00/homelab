@@ -1,0 +1,80 @@
+# Orion at a glance: what runs on the cluster and what it talks to.
+# Edges stay between groups so ELK keeps the layers.
+direction: down
+...@theme
+(** -> **)[*].style: {stroke: "#8b5cf6"; font-color: "#a9a3bd"; font-size: 14}
+(** <- **)[*].style: {stroke: "#8b5cf6"; font-color: "#a9a3bd"; font-size: 14}
+
+github: "GitHub\nrepo, CI, Renovate" {class: card; icon: ${di}/github-light.svg}
+workstation: "Workstation\ntalosctl, kubectl" {class: text}
+
+gitops: GitOps {
+  class: group
+  grid-rows: 1
+  grid-gap: 16
+  argocd: "Argo CD\napp-of-apps" {class: card; icon: ${di}/argo-cd.svg}
+  appsets: "ApplicationSets\none app per folder" {class: card; icon: ${di}/argo-cd.svg}
+  ksops: "KSOPS\nSOPS + age secrets" {class: text}
+}
+
+policy: Policy and security {
+  class: group
+  grid-rows: 1
+  grid-gap: 16
+  kyverno: "Kyverno\npolicies in Deny" {class: card; icon: ${di}/kyverno.svg}
+  psa: "Pod Security\nrestricted" {class: card; icon: ${di}/kubernetes.svg}
+  trivy: "Trivy Operator\nimage scans" {class: card; icon: ${sh}/trivy.svg}
+}
+
+net: Networking {
+  class: group
+  grid-rows: 1
+  grid-gap: 16
+  cilium: "Cilium\neBPF, L2 LB IPs" {class: card; icon: ${di}/cilium.svg}
+  blocky: "Blocky\nad-blocking DNS" {class: card; icon: ${di}/blocky.svg}
+}
+
+storage: Storage and data {
+  class: group
+  grid-rows: 1
+  grid-gap: 16
+  longhorn: "Longhorn\n2 replicas" {class: card; icon: ${di}/longhorn.svg}
+  cnpg: "CloudNativePG\nPostgres operator" {class: card; icon: ${sh}/cloudnativepg.svg}
+  etcdbackup: "talos-backup\netcd snapshots" {class: card; icon: ${di}/talos.svg}
+}
+
+obs: Observability {
+  class: group
+  grid-rows: 1
+  grid-gap: 16
+  prometheus: "Prometheus\nmetrics, 15 days" {class: card; icon: ${di}/prometheus.svg}
+  alertmanager: Alertmanager {class: card; icon: ${di}/alertmanager.svg}
+  grafana: Grafana {class: card; icon: ${di}/grafana.svg}
+  loki: "Loki\nlogs, 7 days" {class: card; icon: ${di}/loki.svg}
+  alloy: "Alloy\nlog shipping" {class: card; icon: ${di}/alloy.svg}
+}
+
+nodes: "Talos Linux 1.14, Kubernetes 1.37" {
+  class: group
+  grid-rows: 1
+  grid-gap: 16
+  n1: "node-1\ncontrol plane" {class: card; icon: ${di}/talos.svg}
+  n2: "node-2\ncontrol plane" {class: card; icon: ${di}/talos.svg}
+  n3: "node-3\ncontrol plane" {class: card; icon: ${di}/talos.svg}
+  n4: "node-4\nworker" {class: card; icon: ${di}/talos.svg}
+  n5: "node-5\nworker" {class: card; icon: ${di}/talos.svg}
+}
+
+r2: "Cloudflare R2\noff-site backups" {class: card; icon: ${di}/cloudflare.svg}
+telegram: "Telegram\nalerts to phone" {class: card; icon: ${di}/telegram.svg}
+
+github -> gitops: pulls main
+gitops -> policy: every sync passes admission {class: control}
+policy -> net
+policy -> storage
+net -> obs: metrics, logs
+storage -> obs
+obs -> nodes: runs on
+workstation -> nodes: Talos API, mTLS {class: control}
+storage -> r2: nightly {class: control}
+obs -> telegram: alerts {class: control}
