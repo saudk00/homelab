@@ -103,7 +103,7 @@ homelab/
 │   ├── bootstrap/              # Root app and ApplicationSets
 │   ├── infrastructure/         # Platform: Cilium, Argo CD, Longhorn, monitoring, policy
 │   └── apps/                   # Workloads: Blocky
-├── scripts/                    # validate.sh, validate-talos.sh, render-diagrams.sh
+├── scripts/                    # validate.sh, validate-talos.sh, talos-apply.sh, render-diagrams.sh
 ├── talos/
 │   ├── talconfig.yaml          # Cluster definition: nodes, IPs, extensions
 │   ├── talsecret.sops.yaml     # Encrypted cluster secrets
