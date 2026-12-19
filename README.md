@@ -1,10 +1,41 @@
-# homelab
+<div align="center">
 
-My home Kubernetes cluster: five Lenovo mini PCs running Talos Linux, managed with Argo CD. Cilium for networking, Longhorn for storage, Prometheus, Grafana and Loki for monitoring, Kyverno for policy.
+<img src="docs/assets/hero.gif" alt="Punch it" width="498">
 
-Everything that runs on the cluster is defined in this repo, so the whole thing can be rebuilt from Git.
+# Orion
 
-Running since November 29, 2026.
+### Homelab Infrastructure
+
+[![Talos](https://img.shields.io/badge/Talos-7c3aed?style=flat-square&logo=linux&logoColor=white&labelColor=0f0d17)](https://www.talos.dev) [![Kubernetes](https://img.shields.io/badge/Kubernetes-7c3aed?style=flat-square&logo=kubernetes&logoColor=white&labelColor=0f0d17)](https://kubernetes.io) [![Argo CD](https://img.shields.io/badge/Argo_CD-GitOps-7c3aed?style=flat-square&logo=argo&logoColor=white&labelColor=0f0d17)](https://argo-cd.readthedocs.io) [![Cilium](https://img.shields.io/badge/Cilium-eBPF-7c3aed?style=flat-square&logo=cilium&logoColor=white&labelColor=0f0d17)](https://cilium.io) [![SOPS](https://img.shields.io/badge/SOPS-age-7c3aed?style=flat-square&labelColor=0f0d17)](https://github.com/getsops/sops)
+
+[![validate](https://github.com/saudk00/homelab/actions/workflows/validate.yaml/badge.svg)](https://github.com/saudk00/homelab/actions/workflows/validate.yaml) [![Renovate](https://img.shields.io/badge/Renovate-enabled-7c3aed?style=flat-square&logo=renovatebot&logoColor=white&labelColor=0f0d17)](https://github.com/saudk00/homelab/issues/50) [![Last commit](https://img.shields.io/github/last-commit/saudk00/homelab?style=flat-square&labelColor=0f0d17&color=7c3aed)](https://github.com/saudk00/homelab/commits/main) [![Stars](https://img.shields.io/github/stars/saudk00/homelab?style=flat-square&labelColor=0f0d17&color=7c3aed)](https://github.com/saudk00/homelab/stargazers)
+
+Five Lenovo mini PCs running Talos Linux, managed entirely from Git with Argo CD.<br>
+Cilium for networking, Longhorn for storage, Prometheus, Grafana and Loki for monitoring, Kyverno for policy.
+
+The whole cluster can be rebuilt from this repo. Running since November 29, 2026.
+
+</div>
+
+---
+
+## How It Works
+
+Talos is installed once from `talos/`. Everything after that comes through Git.
+
+```
+pull request
+   ├─ GitHub Actions renders every app, validates schemas, runs Kyverno policies, validates Talos configs
+   └─ squash merge to main (protected: checks required, no direct pushes)
+         └─ Argo CD reconciles kubernetes/** onto the cluster
+               ├─ KSOPS decrypts SOPS + age secrets at sync time, so none are committed in plain text
+               ├─ Kyverno and Pod Security admission reject anything that breaks policy
+               └─ Prometheus and Alertmanager page a phone over Telegram when something drifts or breaks
+```
+
+Argo CD runs two ApplicationSets from `kubernetes/bootstrap/`. Each one generates an Application per directory, so a new workload is a new folder.
+
+---
 
 ## Architecture
 
@@ -38,70 +69,74 @@ Everything on one page, including planned pieces. **Click it to open full size a
 
 [![Detailed architecture](docs/architecture.drawio.svg)](docs/architecture.drawio.svg)
 
-Editable in draw.io or VS Code with the Draw.io Integration extension.
+---
 
-## Design principles
+## Design Principles
 
 - **No SSH anywhere.** Talos is immutable and API-only. Nodes are managed with `talosctl` over mTLS.
 - **Git is the source of truth.** Argo CD syncs everything from this repo. Only the bootstrap is applied by hand.
 - **Secrets are encrypted in Git** with SOPS + age, decrypted in-cluster by KSOPS. The private key never touches the repo.
 - **Highly available by default.** 3 control planes keep etcd quorum through a node failure. Critical apps run multiple replicas spread across nodes.
 - **Every change is validated.** CI renders every app and validates it against Kubernetes and CRD schemas before merge.
-- **Policy before enforcement.** Kyverno policies start in Audit, get fixed to zero violations, then graduate to Enforce.
-- **Sized from real data.** Every container has requests and limits sized from live `kubectl top` metrics, and the cluster refuses anything without them.
+- **Policy is enforced, not suggested.** Kyverno denies untagged images and missing resources. Pod Security `restricted` is the default for every app namespace.
+- **Backups are tested.** etcd and volumes go off-site nightly, and both restores have been drilled.
+- **Incidents get written up.** Every outage has a postmortem with action items that are tracked to done.
+
+---
 
 ## Hardware
 
 | Machine | Role | CPU | RAM | Storage |
 |---|---|---|---|---|
 | node-1 | Control plane | i7-7700T | 16GB DDR4 | 256GB NVMe |
-| node-2 | Control plane | i5-7500T | 8GB DDR4 | 256GB NVMe |
-| node-3 | Control plane | i5-7500T | 8GB DDR4 | 256GB NVMe |
-| node-4 | Worker | i5-7500T | 8GB DDR4 | 256GB NVMe |
-| node-5 | Worker | i5-7500T | 8GB DDR4 | 256GB NVMe |
-| orion | Admin workstation | Ryzen 9, RTX 5080 | 128GB DDR5 | 4TB NVMe |
+| node-2 | Control plane | i5-7500T | 16GB DDR4 | 256GB NVMe |
+| node-3 | Control plane | i5-7500T | 16GB DDR4 | 256GB NVMe |
+| node-4 | Worker | i5-7500T | 16GB DDR4 | 256GB NVMe |
+| node-5 | Worker | i5-7500T | 16GB DDR4 | 256GB NVMe |
+| Workstation | Admin: `talosctl`, `kubectl`, talhelper | Ryzen 9, RTX 5080 | 128GB DDR5 | 4TB NVMe |
 | Raspberry Pi 5 | Edge: VPN, uptime *(planned)* | Cortex-A76 | - | - |
 
-Cluster nodes are Lenovo ThinkCentre M910q mini PCs in a DeskPi RackMate T1 10" rack, wired to a TL-SG108E gigabit switch.
+The cluster totals 20 cores and 80GB of RAM. Nodes are Lenovo ThinkCentre M910q mini PCs in a DeskPi RackMate T1 10" rack, wired to a TL-SG108E gigabit switch.
 
-## Platform stack
+---
 
-| Layer | Tool | Status |
-|---|---|---|
-| OS | Talos Linux 1.14 | Immutable, API-managed, no SSH |
-| Kubernetes | 1.37 | 3 control planes behind a floating VIP |
-| Networking | Cilium + Hubble | eBPF, kube-proxy replacement, L2 LoadBalancer IPs |
-| GitOps | Argo CD + ApplicationSets | Every folder under `kubernetes/` becomes an app |
-| Secrets | SOPS + age + KSOPS | Encrypted in Git, decrypted at sync time |
-| Storage | Longhorn | 2 replicas per volume across nodes |
-| Database | CloudNativePG | Operator installed, ready for workloads |
-| Metrics | Prometheus + metrics-server | 15-day retention, `kubectl top`, etcd scraped directly |
-| Alerting | Alertmanager to Telegram | Pages a phone, resolves automatically |
-| Dashboards | Grafana | Metrics and logs in one place |
-| Logs | Loki + Alloy | 7-day cluster-wide log aggregation |
-| Policy | Kyverno 1.20, Talos PSA | `disallow-latest-tag` + `require-resources` as ValidatingPolicy (Deny); Pod Security `restricted` enforced on every namespace except monitoring and longhorn-system ([ADR 0012](docs/adr/0012-pod-security-restricted.md)) |
-| Vulnerabilities | Trivy Operator | Continuous image and config scanning |
-| Certificates | kubelet-serving-cert-approver | Real kubelet TLS, no `--kubelet-insecure-tls` |
-| DNS / ad blocking | Blocky | 2 replicas on a LAN LoadBalancer IP |
-| CI | GitHub Actions + kubeconform | Every app rendered and validated on every PR |
-| Dependencies | Renovate | Config in repo, app install pending |
+## Kubernetes Tech Stack
 
-## Repository structure
+| Category | Components |
+|---|---|
+| OS | [Talos Linux](https://www.talos.dev) 1.14: immutable, API-managed, no SSH |
+| Kubernetes | 1.37, 3 control planes behind a floating VIP |
+| GitOps | [Argo CD](https://argo-cd.readthedocs.io) app-of-apps with ApplicationSets; every folder under `kubernetes/` becomes an app |
+| Networking | [Cilium](https://cilium.io) (eBPF, kube-proxy replacement, L2 LoadBalancer IPs), Hubble |
+| Secrets | [SOPS](https://github.com/getsops/sops) + age, decrypted at sync time by KSOPS |
+| Storage | [Longhorn](https://longhorn.io) with 2 replicas per volume, [CloudNativePG](https://cloudnative-pg.io) operator |
+| Backups | Longhorn volumes and encrypted etcd snapshots to Cloudflare R2 nightly, restores tested ([runbooks](docs/runbooks)) |
+| Observability | [Prometheus](https://prometheus.io) and Alertmanager (Telegram), [Grafana](https://grafana.com), [Loki](https://grafana.com/oss/loki/) with Alloy, metrics-server |
+| Policy | [Kyverno](https://kyverno.io) 1.20 ValidatingPolicies in Deny (`disallow-latest-tag`, `require-resources`); Pod Security `restricted` on every namespace except monitoring and longhorn-system ([ADR 0012](docs/adr/0012-pod-security-restricted.md)) |
+| Security | [Trivy Operator](https://github.com/aquasecurity/trivy-operator) image and config scanning, kubelet serving certs approved in-cluster |
+| DNS | [Blocky](https://0xerr0r.github.io/blocky/) ad-blocking DNS, 2 replicas on a LoadBalancer IP |
+| CI | GitHub Actions: kubeconform, Kyverno CLI and Talos config validation on every PR |
+| Dependencies | [Renovate](https://docs.renovatebot.com): charts, images, Talos and Kubernetes versions; majors need approval |
+
+---
+
+## Repository Structure
 
 ```
 homelab/
 ├── .github/workflows/          # CI: manifest, policy and Talos validation
 ├── docs/
 │   ├── adr/                    # Architecture decision records
-│   ├── diagrams/               # Mermaid sources + rendered PNGs
+│   ├── assets/                 # README images
+│   ├── diagrams/               # Diagram sources + rendered PNGs
 │   ├── postmortems/            # Incident write-ups
-│   ├── runbooks/               # Talos and Kubernetes upgrades
+│   ├── runbooks/               # Upgrades, Longhorn restore, etcd backup
 │   ├── architecture.drawio.svg # Editable architecture diagram
 │   ├── bootstrap.md            # Bare metal to GitOps runbook
-│   └── network.md              # IP plan
+│   └── network.md              # IP plan and node MACs
 ├── kubernetes/
 │   ├── bootstrap/              # Root app and ApplicationSets
-│   ├── infrastructure/         # Platform: Cilium, Argo CD, Longhorn, monitoring, policy
+│   ├── infrastructure/         # Platform: Cilium, Argo CD, Longhorn, monitoring, policy, backups
 │   └── apps/                   # Workloads: Blocky
 ├── scripts/                    # validate.sh, validate-talos.sh, talos-apply.sh, render-diagrams.sh
 ├── talos/
@@ -112,35 +147,41 @@ homelab/
 └── renovate.json
 ```
 
-## Docs
+---
+
+## Documentation
 
 - [Bootstrap runbook](docs/bootstrap.md): bare metal to fully GitOps-managed
-- [Network](docs/network.md): IP plan, VIP, LoadBalancer pool, IPv6
+- [Network](docs/network.md): IP plan, VIP, LoadBalancer pool, node MACs, IPv6
+- [Runbooks](docs/runbooks): Talos and Kubernetes upgrades, Longhorn restore, etcd backup and recovery
 - [Architecture decisions](docs/adr): why things are the way they are
 - [Postmortems](docs/postmortems): what broke, why, and what changed
+
+---
 
 ## Roadmap
 
 **Done**
-- [x] SOPS + age encryption, CI validation on every PR
-- [x] Talos installed on 5 nodes, cluster bootstrapped (2026-11-29)
+- [x] Talos on 5 nodes, cluster bootstrapped (2026-11-29)
 - [x] Cilium with L2 LoadBalancer IPs, Argo CD app-of-apps with KSOPS
 - [x] Longhorn, CloudNativePG operator
-- [x] Prometheus, Grafana, Loki, Alloy, etcd monitoring
-- [x] Alertmanager to Telegram
+- [x] Prometheus, Grafana, Loki, Alloy, etcd monitoring, Alertmanager to Telegram
 - [x] metrics-server with real kubelet serving certificates
 - [x] Resource requests and limits on every workload, sized from live metrics
-- [x] Kyverno `disallow-latest-tag` and `require-resources` enforced
+- [x] Kyverno policies enforced as ValidatingPolicy
+- [x] Pod Security `restricted` enforced per namespace
+- [x] Longhorn and etcd backups to Cloudflare R2, with tested restores
+- [x] Renovate tracking charts, images, Talos and Kubernetes
 - [x] Blocky in-cluster DNS ad blocking
+- [x] All nodes upgraded to 16GB RAM
 
 **Next**
-- [ ] ServiceMonitors for every platform component
-- [ ] Renovate app installed, Talos and Kubernetes versions tracked
-- [ ] Pod security and default-deny NetworkPolicies enforced
-- [ ] Longhorn + etcd backups to Backblaze B2, with a tested restore
+- [ ] Own router and a separate lab subnet, with a full rebuild from Git as a disaster-recovery drill
+- [ ] Backup freshness alerts and a cluster smoke-test script
+- [ ] Default-deny network policies with Cilium
+- [ ] Tailscale for remote access, Blocky as DNS for personal devices
+- [ ] Domain, cert-manager and Cloudflare Tunnel
 - [ ] Raspberry Pi 5: Tailscale, Uptime Kuma
-- [ ] Domain, cert-manager, and Cloudflare Tunnel
 - [ ] Go service with signed images and OpenTelemetry tracing
 - [ ] Resume site with live cluster stats
 - [ ] Argo Rollouts canary deployments, SLOs and error budgets
-- [ ] Chaos engineering with Chaos Mesh
