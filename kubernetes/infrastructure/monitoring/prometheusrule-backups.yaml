@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: backup-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: backups
+      rules:
+        - alert: BackupStale
+          expr: time() - kube_cronjob_status_last_successful_time{cronjob=~"talos-backup|backup-daily"} > 26 * 3600
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Backup {{ $labels.cronjob }} has not succeeded in over 26 hours"
+            description: "Last success was {{ $value | humanizeDuration }} ago. Check: kubectl -n {{ $labels.namespace }} get jobs,pods"
+        - alert: BackupJobMissing
+          expr: absent(kube_cronjob_status_last_successful_time{cronjob="talos-backup"}) or absent(kube_cronjob_status_last_successful_time{cronjob="backup-daily"})
+          for: 30m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Backup CronJob {{ $labels.cronjob }} is missing or has never succeeded"
+            description: "No last-success time is being reported for {{ $labels.cronjob }}. Check: kubectl get cronjob -A"
