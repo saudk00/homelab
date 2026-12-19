@@ -63,12 +63,6 @@ Argo CD runs two ApplicationSets from `kubernetes/bootstrap/`. Each one generate
 
 <sub>Source: [docs/diagrams/change-flow.d2](docs/diagrams/change-flow.d2)</sub>
 
-### Detailed diagram
-
-Everything on one page, including planned pieces. **Click it to open full size and zoom in.**
-
-[![Detailed architecture](docs/architecture.drawio.svg)](docs/architecture.drawio.svg)
-
 ---
 
 ## Design Principles
@@ -131,7 +125,6 @@ homelab/
 │   ├── diagrams/               # D2 sources + rendered SVG and PNG
 │   ├── postmortems/            # Incident write-ups
 │   ├── runbooks/               # Upgrades, Longhorn restore, etcd backup
-│   ├── architecture.drawio.svg # Editable architecture diagram
 │   ├── bootstrap.md            # Bare metal to GitOps runbook
 │   └── network.md              # IP plan and node MACs
 ├── kubernetes/
