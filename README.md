@@ -47,27 +47,21 @@ Argo CD runs two ApplicationSets from `kubernetes/bootstrap/`. Each one generate
 
 ### Network
 
-![network](docs/diagrams/network.png)
+[![network](docs/diagrams/network.png)](docs/diagrams/network.png?raw=1)
 
-<sub>Source: [docs/diagrams/network.mmd](docs/diagrams/network.mmd)</sub>
-
-### Platform
-
-![platform](docs/diagrams/platform.png)
-
-<sub>Source: [docs/diagrams/platform.mmd](docs/diagrams/platform.mmd)</sub>
+<sub>Source: [docs/diagrams/network.d2](docs/diagrams/network.d2)</sub>
 
 ### Observability
 
-![observability](docs/diagrams/observability.png)
+[![observability](docs/diagrams/observability.png)](docs/diagrams/observability.png?raw=1)
 
-<sub>Source: [docs/diagrams/observability.mmd](docs/diagrams/observability.mmd)</sub>
+<sub>Source: [docs/diagrams/observability.d2](docs/diagrams/observability.d2)</sub>
 
 ### How a change ships
 
-![change-flow](docs/diagrams/change-flow.png)
+[![change-flow](docs/diagrams/change-flow.png)](docs/diagrams/change-flow.png?raw=1)
 
-<sub>Source: [docs/diagrams/change-flow.mmd](docs/diagrams/change-flow.mmd)</sub>
+<sub>Source: [docs/diagrams/change-flow.d2](docs/diagrams/change-flow.d2)</sub>
 
 ### Detailed diagram
 
@@ -134,7 +128,7 @@ homelab/
 ├── docs/
 │   ├── adr/                    # Architecture decision records
 │   ├── assets/                 # README images
-│   ├── diagrams/               # Diagram sources + rendered PNGs
+│   ├── diagrams/               # D2 sources + rendered SVG and PNG
 │   ├── postmortems/            # Incident write-ups
 │   ├── runbooks/               # Upgrades, Longhorn restore, etcd backup
 │   ├── architecture.drawio.svg # Editable architecture diagram
