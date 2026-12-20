@@ -1,14 +1,15 @@
-# Physical network and cluster addresses. Everything sits on one /24 behind the ISP gateway.
-# The dashed card is planned: a lab router that gives the cluster its own subnet.
+# Physical network and cluster addresses. The lab has its own subnet behind a MikroTik hEX,
+# separate from the shared house LAN on the ISP gateway.
 direction: down
 ...@theme
 (** -> **)[*].style: {stroke: "#8b5cf6"; font-color: "#a9a3bd"; font-size: 14}
 (** <- **)[*].style: {stroke: "#8b5cf6"; font-color: "#a9a3bd"; font-size: 14}
 
 internet: Internet {class: text}
-gateway: "ISP gateway\n192.168.0.1, NAT" {class: text}
-router: "MikroTik hEX\nplanned: lab subnet" {class: aside; icon: ${di}/mikrotik-light.svg}
-switch: "TL-SG108E\n8-port gigabit" {class: card; icon: ${di}/tp-link.svg}
+gateway: "ISP gateway\n192.168.0.1, house wifi" {class: text}
+house: "House LAN\n192.168.0.0/24, shared" {class: aside}
+router: "MikroTik hEX\n192.168.10.1\nNAT, firewall, DHCP" {class: card; icon: ${di}/mikrotik-light.svg}
+switch: "TL-SG108E\n192.168.10.2" {class: card; icon: ${di}/tp-link.svg}
 workstation: "Workstation\ntalosctl, kubectl" {class: text}
 
 cp: "Control plane, schedulable" {
@@ -38,9 +39,10 @@ vips: "Virtual addresses, announced by the nodes" {
 }
 
 internet -> gateway
-gateway -> switch
-gateway -> router: planned {class: control}
-switch -> workstation
+gateway -> house {class: control}
+gateway -> router: WAN, no port forwards
+router -> workstation
+router -> switch: "lab subnet 192.168.10.0/24"
 switch -> cp
 switch -> workers
 cp -> vips

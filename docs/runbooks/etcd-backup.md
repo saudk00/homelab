@@ -55,7 +55,7 @@ Follows the Talos disaster recovery docs:
 
 3. Bootstrap one control plane from the snapshot:
 
-        talosctl -n 192.168.0.201 bootstrap --recover-from=/tmp/etcd.snap
+        talosctl -n 192.168.10.201 bootstrap --recover-from=/tmp/etcd.snap
 
 4. The other control planes join on their own. Check `talosctl etcd status` and `kubectl get nodes`.
 5. Shred the snapshot.

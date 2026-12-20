@@ -50,9 +50,9 @@ prometheus:
       - job_name: kube-etcd
         static_configs:
           - targets:
-              - 192.168.0.201:2381
-              - 192.168.0.202:2381
-              - 192.168.0.203:2381
+              - 192.168.10.201:2381
+              - 192.168.10.202:2381
+              - 192.168.10.203:2381
     resources:
       requests:
         cpu: 250m

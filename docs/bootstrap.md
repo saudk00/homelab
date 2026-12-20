@@ -7,7 +7,7 @@ Bring the cluster from bare metal to fully GitOps-managed.
 - On orion: `talosctl`, `talhelper`, `kubectl`, `kustomize`, `sops`, `helm`
 - Age private key at `~/.config/sops/age/keys.txt`
 - Router DHCP pool is `.10` to `.199` (see [network.md](network.md))
-- Switch management IP is `192.168.0.2`, not the factory `192.168.0.1` (see [network.md](network.md))
+- Switch management IP is `192.168.10.2`, not the factory `192.168.0.1` (see [network.md](network.md))
 - Secure Boot disabled in each node's BIOS (Security > Secure Boot)
 - Run every command from the repo root
 
@@ -39,7 +39,7 @@ talosctl apply-config --insecure -n <temp-ip> -f talos/clusterconfig/homelab-nod
 Pull the USB stick as soon as the command returns. The node installs to disk, reboots, and comes back on its static IP. Control planes then sit at `booting` (waiting for etcd), workers at `running`:
 
 ```bash
-talosctl -n 192.168.0.201 -e 192.168.0.201 get machinestatus
+talosctl -n 192.168.10.201 -e 192.168.10.201 get machinestatus
 ```
 
 Repeat for node-2 through node-5 with their own files.
@@ -49,8 +49,8 @@ Repeat for node-2 through node-5 with their own files.
 Run once, on node-1 only. The VIP does not exist until etcd is up, so target node-1 directly:
 
 ```bash
-talosctl bootstrap -n 192.168.0.201 -e 192.168.0.201
-talosctl kubeconfig -n 192.168.0.201 -e 192.168.0.201
+talosctl bootstrap -n 192.168.10.201 -e 192.168.10.201
+talosctl kubeconfig -n 192.168.10.201 -e 192.168.10.201
 kubectl get nodes
 ```
 
@@ -115,7 +115,7 @@ kubectl -n argocd annotate app <name> argocd.argoproj.io/refresh=normal --overwr
 ## 9. Verify
 
 ```bash
-talosctl health -n 192.168.0.201 -e 192.168.0.201
+talosctl health -n 192.168.10.201 -e 192.168.10.201
 kubectl get applications -n argocd
 kubectl get pods -A | grep -v -E "Running|Completed"
 kubectl get svc -A | grep LoadBalancer
@@ -124,7 +124,7 @@ kubectl get policyreport -A
 
 ## Troubleshooting
 
-- **Node has LAN but no internet (DNS timeouts):** check for a second device answering for the gateway with `sudo arping -I <iface> -c 6 192.168.0.1`. Two MACs means an IP conflict.
+- **Node has LAN but no internet (DNS timeouts):** check for a second device answering for the gateway with `sudo arping -I <iface> -c 6 192.168.10.1`. Two MACs means an IP conflict.
 - **`e1000e ... Detected Hardware Unit Hang` in dmesg:** the I219-LM NIC needs segmentation offload off. Handled by `talos/patches/ethernet-offload.yaml`.
 - **USB won't boot, "Secure Boot Violation":** disable Secure Boot in the BIOS.
 - **App shows `Unknown` with a manifest generation error:** read the message with `kubectl -n argocd get app <name> -o jsonpath='{.status.conditions[*].message}'`, fix it in Git, then hard refresh the app.

@@ -3,12 +3,12 @@ clusterName: homelab
 talosVersion: v1.14.8
 # renovate: datasource=github-releases depName=kubernetes/kubernetes
 kubernetesVersion: v1.37.4
-endpoint: https://192.168.0.200:6443
+endpoint: https://192.168.10.200:6443
 allowSchedulingOnControlPlanes: true
 additionalApiServerCertSans:
-  - 192.168.0.200
+  - 192.168.10.200
 additionalMachineCertSans:
-  - 192.168.0.200
+  - 192.168.10.200
 cniConfig:
   name: none
 patches:
@@ -38,7 +38,7 @@ worker:
           - siderolabs/util-linux-tools
 nodes:
   - hostname: node-1
-    ipAddress: 192.168.0.201
+    ipAddress: 192.168.10.201
     controlPlane: true
     installDisk: /dev/nvme0n1
     nameservers: [1.1.1.1, 9.9.9.9]
@@ -46,14 +46,14 @@ nodes:
       - deviceSelector:
           physical: true
         addresses:
-          - 192.168.0.201/24
+          - 192.168.10.201/24
         routes:
           - network: 0.0.0.0/0
-            gateway: 192.168.0.1
+            gateway: 192.168.10.1
         vip:
-          ip: 192.168.0.200
+          ip: 192.168.10.200
   - hostname: node-2
-    ipAddress: 192.168.0.202
+    ipAddress: 192.168.10.202
     controlPlane: true
     installDisk: /dev/nvme0n1
     nameservers: [1.1.1.1, 9.9.9.9]
@@ -61,14 +61,14 @@ nodes:
       - deviceSelector:
           physical: true
         addresses:
-          - 192.168.0.202/24
+          - 192.168.10.202/24
         routes:
           - network: 0.0.0.0/0
-            gateway: 192.168.0.1
+            gateway: 192.168.10.1
         vip:
-          ip: 192.168.0.200
+          ip: 192.168.10.200
   - hostname: node-3
-    ipAddress: 192.168.0.203
+    ipAddress: 192.168.10.203
     controlPlane: true
     installDisk: /dev/nvme0n1
     nameservers: [1.1.1.1, 9.9.9.9]
@@ -76,14 +76,14 @@ nodes:
       - deviceSelector:
           physical: true
         addresses:
-          - 192.168.0.203/24
+          - 192.168.10.203/24
         routes:
           - network: 0.0.0.0/0
-            gateway: 192.168.0.1
+            gateway: 192.168.10.1
         vip:
-          ip: 192.168.0.200
+          ip: 192.168.10.200
   - hostname: node-4
-    ipAddress: 192.168.0.204
+    ipAddress: 192.168.10.204
     controlPlane: false
     installDisk: /dev/nvme0n1
     nameservers: [1.1.1.1, 9.9.9.9]
@@ -91,12 +91,12 @@ nodes:
       - deviceSelector:
           physical: true
         addresses:
-          - 192.168.0.204/24
+          - 192.168.10.204/24
         routes:
           - network: 0.0.0.0/0
-            gateway: 192.168.0.1
+            gateway: 192.168.10.1
   - hostname: node-5
-    ipAddress: 192.168.0.205
+    ipAddress: 192.168.10.205
     controlPlane: false
     installDisk: /dev/nvme0n1
     nameservers: [1.1.1.1, 9.9.9.9]
@@ -104,7 +104,7 @@ nodes:
       - deviceSelector:
           physical: true
         addresses:
-          - 192.168.0.205/24
+          - 192.168.10.205/24
         routes:
           - network: 0.0.0.0/0
-            gateway: 192.168.0.1
+            gateway: 192.168.10.1
