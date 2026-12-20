@@ -88,6 +88,7 @@ Argo CD runs two ApplicationSets from `kubernetes/bootstrap/`. Each one generate
 | node-4 | Worker | i5-7500T | 16GB DDR4 | 256GB NVMe |
 | node-5 | Worker | i5-7500T | 16GB DDR4 | 256GB NVMe |
 | Workstation | Admin: `talosctl`, `kubectl`, talhelper | Ryzen 9, RTX 5080 | 128GB DDR5 | 4TB NVMe |
+| MikroTik hEX | Router: NAT, firewall and DHCP for the lab subnet | - | - | - |
 | Raspberry Pi 5 | Edge: VPN, uptime *(planned)* | Cortex-A76 | - | - |
 
 The cluster totals 20 cores and 80GB of RAM. Nodes are Lenovo ThinkCentre M910q mini PCs in a DeskPi RackMate T1 10" rack, wired to a TL-SG108E gigabit switch.
@@ -146,9 +147,10 @@ homelab/
 
 - [Bootstrap runbook](docs/bootstrap.md): bare metal to fully GitOps-managed
 - [Network](docs/network.md): IP plan, VIP, LoadBalancer pool, node MACs, IPv6
-- [Runbooks](docs/runbooks): Talos and Kubernetes upgrades, Longhorn restore, etcd backup and recovery
+- [Runbooks](docs/runbooks): Talos and Kubernetes upgrades, Longhorn restore, etcd backup and recovery, lab cutover
 - [Architecture decisions](docs/adr): why things are the way they are
 - [Postmortems](docs/postmortems): what broke, why, and what changed
+- [Drills](docs/drills): disaster-recovery tests, with timings
 
 ---
 
@@ -168,9 +170,9 @@ homelab/
 - [x] Blocky in-cluster DNS ad blocking
 - [x] All nodes upgraded to 16GB RAM
 - [x] Backup freshness alerts and a cluster smoke-test script
+- [x] Own router and a separate lab subnet, with a full rebuild from Git as a disaster-recovery drill (2026-12-20)
 
 **Next**
-- [ ] Own router and a separate lab subnet, with a full rebuild from Git as a disaster-recovery drill
 - [ ] Default-deny network policies with Cilium
 - [ ] Tailscale for remote access, Blocky as DNS for personal devices
 - [ ] Domain, cert-manager and Cloudflare Tunnel

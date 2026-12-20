@@ -6,7 +6,7 @@ Bring the cluster from bare metal to fully GitOps-managed.
 
 - On orion: `talosctl`, `talhelper`, `kubectl`, `kustomize`, `sops`, `helm`
 - Age private key at `~/.config/sops/age/keys.txt`
-- Router DHCP pool is `.10` to `.199` (see [network.md](network.md))
+- Router DHCP pool is `.100` to `.199` (see [network.md](network.md))
 - Switch management IP is `192.168.10.2`, not the factory `192.168.0.1` (see [network.md](network.md))
 - Secure Boot disabled in each node's BIOS (Security > Secure Boot)
 - Run every command from the repo root
@@ -129,3 +129,4 @@ kubectl get policyreport -A
 - **USB won't boot, "Secure Boot Violation":** disable Secure Boot in the BIOS.
 - **App shows `Unknown` with a manifest generation error:** read the message with `kubectl -n argocd get app <name> -o jsonpath='{.status.conditions[*].message}'`, fix it in Git, then hard refresh the app.
 - **Apps stuck `OutOfSync` on `monitoring.coreos.com/v1`:** they are waiting for the monitoring app to install its CRDs. Fix monitoring first.
+- **`no matches for kind "ServiceMonitor"` or `"PrometheusRule"` when applying Cilium or Argo CD by hand:** expected on a fresh cluster. Those CRDs come with the monitoring app, and Argo CD creates the objects once it is installed.
