@@ -3,7 +3,7 @@ kind: Service
 metadata:
   name: blocky-dns
   annotations:
-    lbipam.cilium.io/ips: "192.168.0.241"
+    lbipam.cilium.io/ips: "192.168.10.241"
 spec:
   type: LoadBalancer
   selector:

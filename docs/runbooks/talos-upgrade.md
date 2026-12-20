@@ -7,15 +7,15 @@ First used for v1.14.5 to v1.14.8 on 2026-12-12 (PR #65). Took about 25 minutes 
 Everything has to be healthy before touching a node:
 
     kubectl get nodes -o wide
-    talosctl -n 192.168.0.201,192.168.0.202,192.168.0.203 etcd status
+    talosctl -n 192.168.10.201,192.168.10.202,192.168.10.203 etcd status
     kubectl -n longhorn-system get volumes.longhorn.io
-    talosctl -n 192.168.0.201 health
+    talosctl -n 192.168.10.201 health
 
 All nodes Ready, all 3 etcd members on the same raft index, every volume healthy.
 
 Take an etcd snapshot:
 
-    talosctl -n 192.168.0.201 etcd snapshot ~/etcd-before-talos-<version>.db
+    talosctl -n 192.168.10.201 etcd snapshot ~/etcd-before-talos-<version>.db
 
 ## Bump the version
 
@@ -34,7 +34,7 @@ There is no `--preserve` flag anymore. Data is kept by default.
 
 Check the node still uses the same Image Factory schematic as the commands:
 
-    talosctl -n 192.168.0.205 get extensions
+    talosctl -n 192.168.10.205 get extensions
 
 The `schematic` row must match the ID in the installer image. If it doesn't, stop. The upgrade would add or drop extensions, and Longhorn needs iscsi-tools.
 
@@ -42,15 +42,15 @@ The `schematic` row must match the ID in the installer image. If it doesn't, sto
 
 One node at a time. Workers first, the VIP holder last:
 
-1. node-5 (192.168.0.205), canary
-2. node-4 (192.168.0.204)
-3. node-1 (192.168.0.201)
-4. node-3 (192.168.0.203)
-5. node-2 (192.168.0.202)
+1. node-5 (192.168.10.205), canary
+2. node-4 (192.168.10.204)
+3. node-1 (192.168.10.201)
+4. node-3 (192.168.10.203)
+5. node-2 (192.168.10.202)
 
 Check which node holds the VIP and which is etcd leader first, they can move around. The VIP:
 
-    talosctl -n 192.168.0.201,192.168.0.202,192.168.0.203 get addresses | grep 192.168.0.200
+    talosctl -n 192.168.10.201,192.168.10.202,192.168.10.203 get addresses | grep 192.168.10.200
 
 Before upgrading the etcd leader, hand leadership off so the election doesn't happen during the reboot:
 
@@ -62,7 +62,7 @@ Run the upgrade for one node from the gencommand output. It drains, reboots, wai
 
     talosctl -n <ip> version | grep Tag
     kubectl get nodes -o wide
-    talosctl -n 192.168.0.201,192.168.0.202,192.168.0.203 etcd status
+    talosctl -n 192.168.10.201,192.168.10.202,192.168.10.203 etcd status
     talosctl -n <ip> get extensions
     watch -n 10 kubectl -n longhorn-system get volumes.longhorn.io
 
@@ -93,7 +93,7 @@ Worst case for etcd, restore from the snapshot with `talosctl bootstrap --recove
 
 ## After all nodes
 
-    talosctl -n 192.168.0.201 health
+    talosctl -n 192.168.10.201 health
     kubectl get applications -n argocd
 
 Update the local talosctl to the same version.
@@ -108,7 +108,7 @@ Do the Talos upgrade first if both are pending. Talos checks that the new Kubern
 
 Same pre-flight as above, plus a snapshot:
 
-    talosctl -n 192.168.0.201 etcd snapshot ~/etcd-before-k8s-<version>.db
+    talosctl -n 192.168.10.201 etcd snapshot ~/etcd-before-k8s-<version>.db
 
 Tick the Kubernetes item on the Dependency Dashboard. The PR changes `kubernetesVersion` in `talos/talconfig.yaml` and the `kubeVersion` pin in every kustomization. Merge it after CI. The talconfig change matters: if it stays on the old version, the next `talhelper genconfig` and `apply-config` would downgrade the cluster.
 
@@ -130,7 +130,7 @@ It updates kube-apiserver, kube-controller-manager and kube-scheduler on each co
     kubectl -n kube-system get ds kube-proxy
     kubectl top nodes
     kubectl -n longhorn-system get volumes.longhorn.io
-    talosctl -n 192.168.0.201 health
+    talosctl -n 192.168.10.201 health
     kubectl get applications -n argocd
 
 kube-proxy should be NotFound, Cilium replaces it. `kubectl top` working means metrics-server still trusts the kubelet certs.
