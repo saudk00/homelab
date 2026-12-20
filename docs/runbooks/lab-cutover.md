@@ -1,5 +1,7 @@
 # Runbook: move the lab behind the hEX (full rebuild)
 
+**Status:** done on 2026-12-20. See the [drill write-up](../drills/2026-12-20-lab-cutover.md) for timings and what went differently.
+
 One-time cutover from the shared house LAN (192.168.0.0/24) to the lab subnet (192.168.10.0/24). The cluster is wiped and rebuilt from Git, so this doubles as a disaster-recovery drill. Plan for 3 to 4 hours.
 
 **What survives:** everything in Git, the Talos cluster secrets (`talsecret.sops.yaml`), Grafana's volume (restored from R2).
@@ -30,7 +32,7 @@ The newest Longhorn backup must show `Completed` and the etcd job `Complete`. Th
 
 ## 2. Move the switch's management IP
 
-In a browser, open `http://192.168.0.2` (the TL-SG108E). Under System > IP Setting set IP `192.168.10.2`, mask `255.255.255.0`, gateway `192.168.10.1`, DHCP off. Apply and save. The page stops answering until step 4. That is expected.
+In a browser, open `http://192.168.0.2` (the TL-SG108E). Under System > IP Setting set IP `192.168.10.2`, mask `255.255.255.0`, gateway `192.168.10.1`, DHCP off. Apply and save. The page stops answering on the old address. Before moving on, confirm the change took: `ping -c 2 192.168.0.2` must get no reply. On 2026-12-20 the first Apply did not stick and nothing caught it until step 4.
 
 ## 3. Wipe the nodes
 
@@ -96,7 +98,7 @@ Expect about 10 to 15 minutes before every app is Synced and Healthy.
 
 ## 8. Restore Grafana's volume
 
-Follow "If the whole cluster is gone" in [longhorn-restore.md](longhorn-restore.md). Longhorn finds the existing backups in R2 once its backup target shows `AVAILABLE true`.
+Follow "Restore in place" in [longhorn-restore.md](longhorn-restore.md). Longhorn lists the existing backups from R2 once its backup target shows `AVAILABLE true`.
 
 ## 9. Verify
 
@@ -105,7 +107,7 @@ scripts/smoke-test.sh
 talosctl health -n 192.168.10.201 -e 192.168.10.201
 ```
 
-`0 failed` closes the cutover. The backup checks may fail until the first nightly run; trigger both jobs by hand as in step 1 to clear them.
+A rebuilt cluster has never run a backup, so trigger both jobs as in step 1 and wait for them before the smoke test. `0 failed` closes the cutover.
 
 ## 10. Afterwards
 
@@ -118,3 +120,4 @@ talosctl health -n 192.168.10.201 -e 192.168.10.201
 - **A node never shows up in the hEX leases:** power-cycle it. If it still does not appear, connect a monitor; Talos prints its address on screen.
 - **Wrong config applied to a node:** wipe it again with `talosctl -n <ip> reset --graceful=false --wait=false --system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL`, power it on, and redo step 6 for that node.
 - **Need to abort after step 3:** there is no rollback to the old cluster. Move the cable back to the ISP gateway only if the hEX itself has failed, then rebuild on the old subnet from `main` before PR 103 merges.
+- **The cable was moved before steps 2 and 3:** the nodes and switch still have 192.168.0.x addresses but now sit on the lab side. Give the workstation a second address with `sudo ip addr add 192.168.0.50/24 dev <iface>`, do steps 2 and 3, then remove it with `sudo ip addr del 192.168.0.50/24 dev <iface>`.
