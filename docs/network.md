@@ -23,6 +23,8 @@ The hEX sits next to the ISP gateway. Port 1 (WAN) takes an address from the hou
 
 Router requirement: the DHCP pool must stay within .100 to .199. Anything above .199 belongs to the cluster.
 
+DNS: the hEX hands out Blocky (`192.168.10.241`) as the first DNS server and `1.1.1.1` as the second, so DHCP clients in the lab get ad blocking and still resolve names if the cluster is down. The nodes do not use Blocky; their resolvers are set in talconfig, because Blocky runs on them.
+
 Switch requirement: the TL-SG108E ships with management IP 192.168.0.1 and DHCP on. It is set to a static 192.168.10.2 with DHCP disabled. Redo this after any factory reset of the switch.
 
 ## Node NICs

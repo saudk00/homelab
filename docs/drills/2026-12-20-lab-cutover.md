@@ -45,6 +45,6 @@ The move to the lab subnet (ADR 0013) was done by wiping all five nodes and rebu
 
 ## Follow-ups
 - [x] Runbook fixes for the five points above (this PR)
-- [ ] Hand out Blocky as DNS from the hEX's DHCP server
+- [x] Hand out Blocky as DNS from the hEX's DHCP server (2026-12-21)
 - [ ] Get the hEX configuration into Git
 - [ ] Repeat the drill after the next big change, and compare times
