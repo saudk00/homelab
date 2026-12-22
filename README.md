@@ -107,9 +107,10 @@ The cluster totals 20 cores and 80GB of RAM. Nodes are Lenovo ThinkCentre M910q 
 | Storage | [Longhorn](https://longhorn.io) with 2 replicas per volume, [CloudNativePG](https://cloudnative-pg.io) operator |
 | Backups | Longhorn volumes and encrypted etcd snapshots to Cloudflare R2 nightly, restores tested ([runbooks](docs/runbooks)) |
 | Observability | [Prometheus](https://prometheus.io) and Alertmanager (Telegram), [Grafana](https://grafana.com), [Loki](https://grafana.com/oss/loki/) with Alloy, metrics-server |
-| Policy | [Kyverno](https://kyverno.io) 1.20 ValidatingPolicies in Deny (`disallow-latest-tag`, `require-resources`); Pod Security `restricted` on every namespace except monitoring and longhorn-system ([ADR 0012](docs/adr/0012-pod-security-restricted.md)) |
+| Policy | [Kyverno](https://kyverno.io) 1.20 ValidatingPolicies in Deny (`disallow-latest-tag`, `require-resources`); Pod Security `restricted` on every namespace except monitoring, longhorn-system and tailscale ([ADR 0012](docs/adr/0012-pod-security-restricted.md), [ADR 0014](docs/adr/0014-tailscale-operator-subnet-router.md)) |
 | Security | [Trivy Operator](https://github.com/aquasecurity/trivy-operator) image and config scanning, kubelet serving certs approved in-cluster |
 | DNS | [Blocky](https://0xerr0r.github.io/blocky/) ad-blocking DNS, 2 replicas on a LoadBalancer IP |
+| Remote access | [Tailscale](https://tailscale.com) operator with an in-cluster subnet router; no ports opened, Blocky as DNS for tailnet devices |
 | CI | GitHub Actions: kubeconform, Kyverno CLI and Talos config validation on every PR |
 | Dependencies | [Renovate](https://docs.renovatebot.com): charts, images, Talos and Kubernetes versions; majors need approval |
 
@@ -171,10 +172,10 @@ homelab/
 - [x] All nodes upgraded to 16GB RAM
 - [x] Backup freshness alerts and a cluster smoke-test script
 - [x] Own router and a separate lab subnet, with a full rebuild from Git as a disaster-recovery drill (2026-12-20)
+- [x] Tailscale for remote access, with Blocky as DNS for personal devices
 
 **Next**
 - [ ] Default-deny network policies with Cilium
-- [ ] Tailscale for remote access, Blocky as DNS for personal devices
 - [ ] Domain, cert-manager and Cloudflare Tunnel
 - [ ] Raspberry Pi 5: Tailscale, Uptime Kuma
 - [ ] Go service with signed images and OpenTelemetry tracing
