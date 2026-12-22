@@ -19,6 +19,12 @@ The whole cluster can be rebuilt from this repo. Running since November 29, 2026
 
 ---
 
+[![overview](docs/diagrams/overview.png)](docs/diagrams/overview.png?raw=1)
+
+<sub>Click to open full size. The diagrams are hand-drawn SVG in [docs/diagrams](docs/diagrams).</sub>
+
+---
+
 ## How It Works
 
 Talos is installed once from `talos/`. Everything after that comes through Git.
@@ -39,29 +45,23 @@ Argo CD runs two ApplicationSets from `kubernetes/bootstrap/`. Each one generate
 
 ## Architecture
 
-### Overview
-
-[![overview](docs/diagrams/overview.png)](docs/diagrams/overview.png?raw=1)
-
-<sub>Click to open full size. Source: [docs/diagrams/overview.d2](docs/diagrams/overview.d2), rendered with `scripts/render-diagrams.sh`.</sub>
-
 ### Network
 
 [![network](docs/diagrams/network.png)](docs/diagrams/network.png?raw=1)
 
-<sub>Source: [docs/diagrams/network.d2](docs/diagrams/network.d2)</sub>
+<sub>Source: [docs/diagrams/network.svg](docs/diagrams/network.svg)</sub>
 
 ### Observability
 
 [![observability](docs/diagrams/observability.png)](docs/diagrams/observability.png?raw=1)
 
-<sub>Source: [docs/diagrams/observability.d2](docs/diagrams/observability.d2)</sub>
+<sub>Source: [docs/diagrams/observability.svg](docs/diagrams/observability.svg)</sub>
 
 ### How a change ships
 
 [![change-flow](docs/diagrams/change-flow.png)](docs/diagrams/change-flow.png?raw=1)
 
-<sub>Source: [docs/diagrams/change-flow.d2](docs/diagrams/change-flow.d2)</sub>
+<sub>Source: [docs/diagrams/change-flow.svg](docs/diagrams/change-flow.svg)</sub>
 
 ---
 
