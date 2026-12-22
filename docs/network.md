@@ -44,3 +44,8 @@ Apply machine configs with `scripts/talos-apply.sh <node>`, never by typing a no
 ## IPv6
 
 IPv6 is not routed into the lab: the hEX hands out IPv4 only, so nodes have no public IPv6 addresses. Re-check with `talosctl get addresses` after any router change.
+## Remote access
+
+The Tailscale operator runs in the cluster with a subnet router (`lab-router`) that advertises 192.168.10.0/24 to the tailnet. Devices signed in to the tailnet reach the lab from anywhere through it; nothing is port-forwarded. The route is approved automatically by the tailnet policy (`autoApprovers` for `tag:k8s`).
+
+The tailnet uses Blocky (`192.168.10.241`) as its only DNS server, so phones get ad blocking while Tailscale is on. There is no public fallback on purpose: if the cluster is down, turn Tailscale off on the device. The workstation runs `tailscale set --accept-dns=false` and leaves `--accept-routes` off, because it is already inside the lab subnet.
