@@ -4,5 +4,6 @@ resources:
   - namespace.yaml
   - serviceaccount.yaml
   - cronjob.yaml
+  - networkpolicy.yaml
 generators:
   - secret-generator.yaml

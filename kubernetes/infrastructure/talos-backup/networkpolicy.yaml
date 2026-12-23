@@ -1,0 +1,39 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: talos-backup
+  namespace: talos-backup
+spec:
+  description: Default deny for the namespace. Nothing may connect in, and the backup job may only reach DNS, the Talos API and R2.
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    # DNS lookups, inspected so the R2 rule below can match on hostname
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchPattern: "*"
+    # Talos API on the control plane nodes, to take the etcd snapshot
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "50000"
+              protocol: TCP
+    # Upload to Cloudflare R2 and nowhere else
+    - toFQDNs:
+        - matchPattern: "*.r2.cloudflarestorage.com"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
