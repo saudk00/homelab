@@ -5,6 +5,7 @@ resources:
   - service.yaml
   - servicemonitor.yaml
   - pdb.yaml
+  - networkpolicy.yaml
 configMapGenerator:
   - name: blocky-config
     files:
