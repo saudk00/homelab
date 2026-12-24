@@ -1,0 +1,36 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cnpg-system
+  namespace: cnpg-system
+spec:
+  description: Default deny for the namespace. Only the flows below are allowed.
+  endpointSelector: {}
+  ingress:
+    # Admission webhook calls from the Kubernetes API, and kubelet probes on the same port
+    - fromEntities:
+        - kube-apiserver
+        - remote-node
+        - host
+      toPorts:
+        - ports:
+            - port: "9443"
+              protocol: TCP
+    # Prometheus scrapes
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # The operator watches and manages its resources through the Kubernetes API.
+    # When the first database is created it will also need to reach the instance pods on 8000.
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
