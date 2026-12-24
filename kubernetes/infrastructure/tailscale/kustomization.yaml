@@ -4,6 +4,7 @@ resources:
   - namespace.yaml
   - proxyclass.yaml
   - connector.yaml
+  - networkpolicy.yaml
 generators:
   - secret-generator.yaml
 helmCharts:
