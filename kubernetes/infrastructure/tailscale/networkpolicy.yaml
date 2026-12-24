@@ -1,0 +1,38 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: tailscale
+  namespace: tailscale
+spec:
+  description: Default deny for the namespace. No inbound ports are open, and these pods cannot reach other pods in the cluster.
+  endpointSelector: {}
+  ingress:
+    # ICMP "destination unreachable" replies only, so the router learns when a path is dead.
+    # No ports are open inbound.
+    - fromEntities:
+        - world
+        - host
+      icmps:
+        - fields:
+            - type: 3
+              family: IPv4
+  egress:
+    # The subnet router forwards tailnet traffic to the lab network and the nodes,
+    # and both pods reach Tailscale's servers and peers. All ports, since the router
+    # carries whatever the client opens. Pods in other namespaces are not included.
+    - toEntities:
+        - world
+        - host
+        - remote-node
+        - kube-apiserver
+    # DNS, to resolve Tailscale's servers at startup
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
