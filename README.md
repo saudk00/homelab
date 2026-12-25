@@ -19,9 +19,12 @@ The whole cluster can be rebuilt from this repo. Running since November 29, 2026
 
 ---
 
-[![overview](docs/diagrams/overview.png)](docs/diagrams/overview.png?raw=1)
+<p align="center">
+  <img src="docs/assets/rack.jpg" alt="The rack from the front: patch panel, switch and five ThinkCentre nodes" width="49%">
+  <img src="docs/assets/rack-side.jpg" alt="The rack from the side" width="49%">
+</p>
 
-<sub>Click to open full size. The diagrams are hand-drawn SVG in [docs/diagrams](docs/diagrams).</sub>
+<p align="center"><sub>Five ThinkCentre M910q nodes, a patch panel and a TL-SG108E switch in a DeskPi RackMate T1.</sub></p>
 
 ---
 
@@ -47,21 +50,35 @@ Argo CD runs two ApplicationSets from `kubernetes/bootstrap/`. Each one generate
 
 ### Network
 
-[![network](docs/diagrams/network.png)](docs/diagrams/network.png?raw=1)
+[![network](docs/diagrams/network.drawio.png)](docs/diagrams/network.drawio.png?raw=1)
 
-<sub>Source: [docs/diagrams/network.svg](docs/diagrams/network.svg)</sub>
-
-### Observability
-
-[![observability](docs/diagrams/observability.png)](docs/diagrams/observability.png?raw=1)
-
-<sub>Source: [docs/diagrams/observability.svg](docs/diagrams/observability.svg)</sub>
+<sub>The lab sits behind its own router on a shared house network. Source: [network.drawio](docs/diagrams/network.drawio), opens in [draw.io](https://app.diagrams.net).</sub>
 
 ### How a change ships
 
-[![change-flow](docs/diagrams/change-flow.png)](docs/diagrams/change-flow.png?raw=1)
+[![gitops flow](docs/diagrams/gitops-flow.drawio.png)](docs/diagrams/gitops-flow.drawio.png?raw=1)
 
-<sub>Source: [docs/diagrams/change-flow.svg](docs/diagrams/change-flow.svg)</sub>
+<sub>Source: [gitops-flow.drawio](docs/diagrams/gitops-flow.drawio)</sub>
+
+---
+
+## Running
+
+Screenshots from the live cluster, taken 2026-12-25.
+
+**Argo CD: 17 apps, all Synced and Healthy**
+
+[![Argo CD applications](docs/assets/argocd.png)](docs/assets/argocd.png?raw=1)
+
+**Hubble: Prometheus scraping every namespace, Alloy shipping logs to Loki**
+
+[![Hubble service map of the monitoring namespace](docs/assets/hubble.png)](docs/assets/hubble.png?raw=1)
+
+<sub>This is the traffic the monitoring network policy allows. Everything else is dropped ([ADR 0015](docs/adr/0015-default-deny-network-policies.md)).</sub>
+
+**Grafana: node-1 over six hours**
+
+[![Grafana node dashboard](docs/assets/grafana.png)](docs/assets/grafana.png?raw=1)
 
 ---
 
@@ -124,8 +141,8 @@ homelab/
 ├── .github/workflows/          # CI: manifest, policy and Talos validation
 ├── docs/
 │   ├── adr/                    # Architecture decision records
-│   ├── assets/                 # README images
-│   ├── diagrams/               # Hand-drawn SVG diagrams and rendered PNGs
+│   ├── assets/                 # Photos and screenshots used in this README
+│   ├── diagrams/               # draw.io diagrams: editable source and PNG
 │   ├── postmortems/            # Incident write-ups
 │   ├── runbooks/               # Upgrades, Longhorn restore, etcd backup
 │   ├── bootstrap.md            # Bare metal to GitOps runbook
@@ -134,7 +151,7 @@ homelab/
 │   ├── bootstrap/              # Root app and ApplicationSets
 │   ├── infrastructure/         # Platform: Cilium, Argo CD, Longhorn, monitoring, policy, backups
 │   └── apps/                   # Workloads: Blocky
-├── scripts/                    # validate.sh, validate-talos.sh, talos-apply.sh, smoke-test.sh, render-diagrams.sh
+├── scripts/                    # validate.sh, validate-talos.sh, talos-apply.sh, smoke-test.sh
 ├── talos/
 │   ├── talconfig.yaml          # Cluster definition: nodes, IPs, extensions
 │   ├── talsecret.sops.yaml     # Encrypted cluster secrets
