@@ -73,6 +73,7 @@ Argo CD runs two ApplicationSets from `kubernetes/bootstrap/`. Each one generate
 - **Highly available by default.** 3 control planes keep etcd quorum through a node failure. Critical apps run multiple replicas spread across nodes.
 - **Every change is validated.** CI renders every app and validates it against Kubernetes and CRD schemas before merge.
 - **Policy is enforced, not suggested.** Kyverno denies untagged images and missing resources. Pod Security `restricted` is the default for every app namespace.
+- **Network access is denied by default.** Each namespace has a Cilium policy listing the only traffic it may send and receive.
 - **Backups are tested.** etcd and volumes go off-site nightly, and both restores have been drilled.
 - **Incidents get written up.** Every outage has a postmortem with action items that are tracked to done.
 
@@ -102,7 +103,7 @@ The cluster totals 20 cores and 80GB of RAM. Nodes are Lenovo ThinkCentre M910q 
 | OS | [Talos Linux](https://www.talos.dev) 1.14: immutable, API-managed, no SSH |
 | Kubernetes | 1.37, 3 control planes behind a floating VIP |
 | GitOps | [Argo CD](https://argo-cd.readthedocs.io) app-of-apps with ApplicationSets; every folder under `kubernetes/` becomes an app |
-| Networking | [Cilium](https://cilium.io) (eBPF, kube-proxy replacement, L2 LoadBalancer IPs), Hubble |
+| Networking | [Cilium](https://cilium.io) (eBPF, kube-proxy replacement, L2 LoadBalancer IPs), default-deny network policies on every namespace except kube-system ([ADR 0015](docs/adr/0015-default-deny-network-policies.md)), Hubble |
 | Secrets | [SOPS](https://github.com/getsops/sops) + age, decrypted at sync time by KSOPS |
 | Storage | [Longhorn](https://longhorn.io) with 2 replicas per volume, [CloudNativePG](https://cloudnative-pg.io) operator |
 | Backups | Longhorn volumes and encrypted etcd snapshots to Cloudflare R2 nightly, restores tested ([runbooks](docs/runbooks)) |
@@ -124,7 +125,7 @@ homelab/
 ├── docs/
 │   ├── adr/                    # Architecture decision records
 │   ├── assets/                 # README images
-│   ├── diagrams/               # D2 sources + rendered SVG and PNG
+│   ├── diagrams/               # Hand-drawn SVG diagrams and rendered PNGs
 │   ├── postmortems/            # Incident write-ups
 │   ├── runbooks/               # Upgrades, Longhorn restore, etcd backup
 │   ├── bootstrap.md            # Bare metal to GitOps runbook
@@ -173,9 +174,9 @@ homelab/
 - [x] Backup freshness alerts and a cluster smoke-test script
 - [x] Own router and a separate lab subnet, with a full rebuild from Git as a disaster-recovery drill (2026-12-20)
 - [x] Tailscale for remote access, with Blocky as DNS for personal devices
+- [x] Default-deny network policies with Cilium on every namespace except kube-system
 
 **Next**
-- [ ] Default-deny network policies with Cilium
 - [ ] Domain, cert-manager and Cloudflare Tunnel
 - [ ] Raspberry Pi 5: Tailscale, Uptime Kuma
 - [ ] Go service with signed images and OpenTelemetry tracing
