@@ -4,6 +4,7 @@ resources:
   - namespace.yaml
   - limitrange.yaml
   - networkpolicy-allow-prometheus.yaml
+  - networkpolicy.yaml
   - recurringjob-backup.yaml
 generators:
   - secret-generator.yaml

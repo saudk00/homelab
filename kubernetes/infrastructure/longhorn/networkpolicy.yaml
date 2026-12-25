@@ -1,0 +1,54 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: longhorn-system
+  namespace: longhorn-system
+spec:
+  description: Default deny at the namespace boundary. Longhorn pods talk to each other freely, since the data ports are assigned dynamically.
+  endpointSelector: {}
+  ingress:
+    # Longhorn components and storage engines talking to each other
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: longhorn-system
+    # The node a pod runs on: kubelet probes, and iSCSI (3260) when it mounts a volume
+    - fromEntities:
+        - host
+    # Admission webhook calls from the Kubernetes API
+    - fromEntities:
+        - kube-apiserver
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "9502"
+              protocol: TCP
+  egress:
+    # Longhorn components and storage engines talking to each other
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: longhorn-system
+    # Volumes, replicas and backups are all tracked through the Kubernetes API
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    # DNS
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # Backups to Cloudflare R2
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
