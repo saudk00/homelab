@@ -1,0 +1,69 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: monitoring
+  namespace: monitoring
+specs:
+  - description: Default deny for every pod in the namespace. Only the flows below are allowed.
+    endpointSelector: {}
+    ingress:
+      # Monitoring components talking to each other: scrapes, Grafana queries, Alloy pushing logs to Loki
+      - fromEndpoints:
+          - matchLabels:
+              io.kubernetes.pod.namespace: monitoring
+      # The node a pod runs on: kubelet probes
+      - fromEntities:
+          - host
+      # Prometheus operator admission webhook, called by the Kubernetes API
+      - fromEntities:
+          - kube-apiserver
+          - remote-node
+        toPorts:
+          - ports:
+              - port: "10250"
+                protocol: TCP
+    egress:
+      # Monitoring components talking to each other
+      - toEndpoints:
+          - matchLabels:
+              io.kubernetes.pod.namespace: monitoring
+      # Service discovery, kube-state-metrics, the operator and Alloy all read from the Kubernetes API
+      - toEntities:
+          - kube-apiserver
+        toPorts:
+          - ports:
+              - port: "6443"
+                protocol: TCP
+      # DNS
+      - toEndpoints:
+          - matchLabels:
+              io.kubernetes.pod.namespace: kube-system
+              k8s-app: kube-dns
+        toPorts:
+          - ports:
+              - port: "53"
+                protocol: UDP
+              - port: "53"
+                protocol: TCP
+  - description: Prometheus scrapes pods and nodes anywhere in the cluster. Nothing outside it.
+    endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: prometheus
+    egress:
+      - toEntities:
+          - cluster
+  - description: Alertmanager sends alerts to Telegram, and Grafana reaches grafana.com. HTTPS only.
+    endpointSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: In
+          values:
+            - alertmanager
+            - grafana
+    egress:
+      - toEntities:
+          - world
+        toPorts:
+          - ports:
+              - port: "443"
+                protocol: TCP
