@@ -1,0 +1,44 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-egress
+  namespace: argocd
+spec:
+  description: Default deny for outbound traffic. Inbound is covered by the NetworkPolicies the Argo CD chart ships.
+  endpointSelector: {}
+  egress:
+    # Components talking to each other: repo-server and Redis
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: argocd
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+            - port: "6379"
+              protocol: TCP
+    # Everything Argo CD manages goes through the Kubernetes API
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    # DNS
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # GitHub for this repo, and the Helm chart repositories
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - prometheusrule.yaml
+  - networkpolicy.yaml
 helmCharts:
   - name: argo-cd
     repo: https://argoproj.github.io/argo-helm
