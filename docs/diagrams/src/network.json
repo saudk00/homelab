@@ -1,0 +1,218 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "Orion network",
+  "locale": "en",
+  "output": "network.html",
+  "quality_profile": "showcase",
+  "legend": {
+   "mode": "hidden"
+  }
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "inet",
+   "type": "external",
+   "icon": "globe",
+   "label": "Internet",
+   "sublabel": "Cox ISP"
+  },
+  {
+   "id": "cox",
+   "type": "external",
+   "label": "Cox gateway",
+   "sublabel": "House LAN 192.168.0.1"
+  },
+  {
+   "id": "phone",
+   "type": "frontend",
+   "icon": "mobile",
+   "label": "Phone on cellular",
+   "sublabel": "Tailscale app"
+  },
+  {
+   "id": "dns",
+   "type": "external",
+   "icon": "globe",
+   "label": "Upstream DNS",
+   "sublabel": "1.1.1.1 and Quad9"
+  },
+  {
+   "id": "hex",
+   "type": "security",
+   "label": "MikroTik hEX",
+   "sublabel": ".1 NAT, firewall, DHCP"
+  },
+  {
+   "id": "ws",
+   "type": "frontend",
+   "icon": "terminal",
+   "label": "Workstation",
+   "sublabel": ".199 kubectl, talosctl, git"
+  },
+  {
+   "id": "sw",
+   "type": "backend",
+   "icon": "server",
+   "label": "TL-SG108E switch",
+   "sublabel": ".2 behind the patch panel"
+  },
+  {
+   "id": "vip",
+   "type": "cloud",
+   "icon": "gateway",
+   "label": "API VIP",
+   "sublabel": ".200 floats between nodes"
+  },
+  {
+   "id": "cp",
+   "type": "backend",
+   "icon": "server",
+   "label": "Control planes",
+   "sublabel": "node-1 to node-3, .201-.203"
+  },
+  {
+   "id": "wk",
+   "type": "backend",
+   "icon": "server",
+   "label": "Workers",
+   "sublabel": "node-4, node-5, .204-.205"
+  },
+  {
+   "id": "blocky",
+   "type": "backend",
+   "icon": "filter",
+   "label": "Blocky DNS",
+   "sublabel": ".241 LoadBalancer IP"
+  },
+  {
+   "id": "router",
+   "type": "security",
+   "icon": "lock",
+   "label": "lab-router pod",
+   "sublabel": "Tailscale subnet router"
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Lab 192.168.10.0/24",
+   "wraps": [
+    "hex",
+    "ws",
+    "sw",
+    "vip",
+    "cp",
+    "wk",
+    "blocky",
+    "router"
+   ]
+  },
+  {
+   "kind": "security-group",
+   "label": "Talos cluster: 5x Lenovo M910q",
+   "wraps": [
+    "vip",
+    "cp",
+    "wk",
+    "blocky",
+    "router"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "wan",
+   "from": "inet",
+   "to": "cox",
+   "label": "Coax"
+  },
+  {
+   "id": "uplink",
+   "from": "cox",
+   "to": "hex",
+   "label": "WAN, port 1",
+   "variant": "emphasis"
+  },
+  {
+   "id": "p2",
+   "from": "hex",
+   "to": "ws",
+   "label": "Port 2"
+  },
+  {
+   "id": "p3",
+   "from": "hex",
+   "to": "sw",
+   "label": "Port 3",
+   "variant": "emphasis"
+  },
+  {
+   "id": "swcp",
+   "from": "sw",
+   "to": "cp",
+   "label": "3 nodes",
+   "variant": "emphasis"
+  },
+  {
+   "id": "swwk",
+   "from": "sw",
+   "to": "wk",
+   "label": "2 nodes"
+  },
+  {
+   "id": "api",
+   "from": "ws",
+   "to": "vip",
+   "label": "kubectl :6443"
+  },
+  {
+   "id": "vipcp",
+   "from": "vip",
+   "to": "cp",
+   "label": "Held by one node"
+  },
+  {
+   "id": "lanDns",
+   "from": "hex",
+   "to": "blocky",
+   "label": "DNS for DHCP clients",
+   "variant": "dashed"
+  },
+  {
+   "id": "doh",
+   "from": "blocky",
+   "to": "dns",
+   "label": "DNS over HTTPS"
+  },
+  {
+   "id": "ts",
+   "from": "phone",
+   "to": "router",
+   "label": "Tailscale tunnel",
+   "variant": "security"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "No open ports",
+   "items": [
+    "Nothing is port-forwarded on either router.",
+    "The lab-router pod dials out to Tailscale."
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Shared house network",
+   "items": [
+    "Roommates' devices sit on the Cox LAN.",
+    "The hEX firewall drops their traffic to the lab."
+   ]
+  }
+ ]
+}

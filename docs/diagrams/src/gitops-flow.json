@@ -1,0 +1,172 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "How a change ships",
+  "locale": "en",
+  "output": "gitops-flow.html",
+  "quality_profile": "showcase",
+  "legend": {
+   "mode": "hidden"
+  }
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "me",
+   "type": "frontend",
+   "icon": "terminal",
+   "label": "Workstation",
+   "sublabel": "Branch, edit, validate"
+  },
+  {
+   "id": "ren",
+   "type": "external",
+   "icon": "bot",
+   "label": "Renovate",
+   "sublabel": "Weekly version bumps"
+  },
+  {
+   "id": "pr",
+   "type": "backend",
+   "icon": "doc",
+   "label": "Pull request",
+   "sublabel": "One change per branch"
+  },
+  {
+   "id": "ci",
+   "type": "security",
+   "label": "GitHub Actions",
+   "sublabel": "Schemas, Kyverno, Talos"
+  },
+  {
+   "id": "main",
+   "type": "database",
+   "label": "main branch",
+   "sublabel": "Protected, squash only"
+  },
+  {
+   "id": "argo",
+   "type": "backend",
+   "icon": "sync",
+   "label": "Argo CD",
+   "sublabel": "KSOPS decrypts secrets"
+  },
+  {
+   "id": "adm",
+   "type": "security",
+   "label": "Admission",
+   "sublabel": "Pod Security, Kyverno"
+  },
+  {
+   "id": "apps",
+   "type": "cloud",
+   "label": "17 apps",
+   "sublabel": "Self-heal reverts drift"
+  },
+  {
+   "id": "alert",
+   "type": "external",
+   "icon": "bell",
+   "label": "Telegram",
+   "sublabel": "Alertmanager alerts"
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "GitHub: saudk00/homelab",
+   "wraps": [
+    "pr",
+    "ci",
+    "main"
+   ]
+  },
+  {
+   "kind": "region",
+   "label": "Talos cluster",
+   "wraps": [
+    "argo",
+    "adm",
+    "apps"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "push",
+   "from": "me",
+   "to": "pr",
+   "label": "Push branch",
+   "variant": "emphasis"
+  },
+  {
+   "id": "bump",
+   "from": "ren",
+   "to": "pr",
+   "label": "Open PR"
+  },
+  {
+   "id": "check",
+   "from": "pr",
+   "to": "ci",
+   "label": "Run checks",
+   "variant": "emphasis"
+  },
+  {
+   "id": "merge",
+   "from": "ci",
+   "to": "main",
+   "label": "Squash merge",
+   "variant": "emphasis"
+  },
+  {
+   "id": "pull",
+   "from": "main",
+   "to": "argo",
+   "label": "Pulled every 3 min",
+   "variant": "emphasis"
+  },
+  {
+   "id": "apply",
+   "from": "argo",
+   "to": "adm",
+   "label": "Apply manifests",
+   "variant": "emphasis"
+  },
+  {
+   "id": "admit",
+   "from": "adm",
+   "to": "apps",
+   "label": "Admit or reject",
+   "variant": "security"
+  },
+  {
+   "id": "page",
+   "from": "apps",
+   "to": "alert",
+   "label": "Out of sync, unhealthy",
+   "variant": "dashed"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Only path to the cluster",
+   "items": [
+    "A change lands only by merging to main.",
+    "Rollback is a revert PR."
+   ]
+  },
+  {
+   "dot": "violet",
+   "title": "Outside Argo CD",
+   "items": [
+    "Talos machine config is applied over the Talos API.",
+    "Cilium and Argo CD are applied by hand once at bootstrap."
+   ]
+  }
+ ]
+}
