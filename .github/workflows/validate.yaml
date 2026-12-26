@@ -29,6 +29,12 @@ jobs:
           kubeconform: "0.8.0"
       - name: Install kyverno CLI
         run: curl -sSL "https://github.com/kyverno/kyverno/releases/download/${KYVERNO_VERSION}/kyverno-cli_${KYVERNO_VERSION}_linux_x86_64.tar.gz" | sudo tar -xz -C /usr/local/bin kyverno
+      - name: Cache kubeconform schemas
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/kubeconform
+          key: kubeconform-schemas-${{ github.run_id }}
+          restore-keys: kubeconform-schemas-
       - run: ./scripts/validate.sh
   talos:
     runs-on: ubuntu-latest

@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Downloaded schemas are kept on disk so repeat runs (and CI, through
+# actions/cache) do not fetch them again from raw.githubusercontent.com
+CACHE="${KUBECONFORM_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/kubeconform}"
+mkdir -p "$CACHE"
+
 SCHEMAS=(
+  -cache "$CACHE"
   -schema-location default
   -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
 )
@@ -12,6 +18,7 @@ POLICY_SKIP=(kyverno longhorn)
 
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
+mkdir "$out/apps"
 
 kustomize build kubernetes/infrastructure/kyverno-policies > "$out/policies.yaml"
 
@@ -24,21 +31,23 @@ for dir in kubernetes/infrastructure/*/ kubernetes/apps/*/; do
   cp -r "${dir}." "$tmp"
   # CI has no age key, so drop KSOPS generators and validate everything else
   sed -i '/^generators:/d; /secret-generator.yaml/d' "$tmp/kustomization.yaml"
-  if ! kustomize build --enable-helm "$tmp" > "$out/$name.yaml"; then
+  if ! kustomize build --enable-helm "$tmp" > "$out/apps/$name.yaml"; then
     status=1
-    rm -rf "$tmp"
+    rm -rf "$tmp" "$out/apps/$name.yaml"
     continue
   fi
   rm -rf "$tmp"
-  kubeconform -summary -ignore-missing-schemas "${SCHEMAS[@]}" "$out/$name.yaml" || status=1
   if [[ " ${POLICY_SKIP[*]} " == *" $name "* ]]; then
     echo "    policy check skipped (excluded in-cluster)"
   else
-    kyverno apply "$out/policies.yaml" --resource "$out/$name.yaml" --audit-warn || status=1
+    kyverno apply "$out/policies.yaml" --resource "$out/apps/$name.yaml" --audit-warn || status=1
   fi
 done
 
-echo "==> kubernetes/bootstrap/"
-kubeconform -summary -ignore-missing-schemas "${SCHEMAS[@]}" kubernetes/bootstrap/root.yaml kubernetes/bootstrap/appsets/*.yaml || status=1
+# One kubeconform run for everything: each schema is looked up once per run,
+# not once per app, which keeps the number of downloads small
+echo "==> schemas: every rendered app and kubernetes/bootstrap/"
+kubeconform -summary -ignore-missing-schemas "${SCHEMAS[@]}" \
+  "$out"/apps/*.yaml kubernetes/bootstrap/root.yaml kubernetes/bootstrap/appsets/*.yaml || status=1
 
 exit $status
