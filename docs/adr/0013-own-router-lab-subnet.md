@@ -26,7 +26,7 @@ Put the lab behind its own router, a MikroTik hEX refresh (E50UG), on its own su
 
 ## Consequences
 - Double NAT. Fine for outbound traffic. Inbound access is planned through Tailscale and a Cloudflare Tunnel, and neither needs a port forward.
-- The hEX is a single point of failure for the lab, and its configuration is not in Git yet. Follow-up: export it, or manage it with the RouterOS Terraform provider.
+- The hEX is a single point of failure for the lab. Its configuration is exported to `network/hex/`, so changes are reviewed and a replacement can be rebuilt from Git.
 - The hEX has no wifi. Phones and laptops stay on the house network and will reach the lab over Tailscale.
 - IPv6 is not routed into the lab.
 - Blocky can now be handed out as DNS by the lab's own DHCP server without touching the house network.

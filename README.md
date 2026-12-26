@@ -148,6 +148,7 @@ homelab/
 │   ├── bootstrap/              # Root app and ApplicationSets
 │   ├── infrastructure/         # Platform: Cilium, Argo CD, Longhorn, monitoring, policy, backups
 │   └── apps/                   # Workloads: Blocky
+├── network/hex/                # MikroTik hEX config export, drift check and restore notes
 ├── scripts/                    # validate.sh, validate-talos.sh, talos-apply.sh, smoke-test.sh
 ├── talos/
 │   ├── talconfig.yaml          # Cluster definition: nodes, IPs, extensions
