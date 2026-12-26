@@ -8,12 +8,15 @@
 
 [![Talos](https://img.shields.io/badge/Talos-7c3aed?style=flat-square&logo=linux&logoColor=white&labelColor=0f0d17)](https://www.talos.dev) [![Kubernetes](https://img.shields.io/badge/Kubernetes-7c3aed?style=flat-square&logo=kubernetes&logoColor=white&labelColor=0f0d17)](https://kubernetes.io) [![Argo CD](https://img.shields.io/badge/Argo_CD-GitOps-7c3aed?style=flat-square&logo=argo&logoColor=white&labelColor=0f0d17)](https://argo-cd.readthedocs.io) [![Cilium](https://img.shields.io/badge/Cilium-eBPF-7c3aed?style=flat-square&logo=cilium&logoColor=white&labelColor=0f0d17)](https://cilium.io) [![SOPS](https://img.shields.io/badge/SOPS-age-7c3aed?style=flat-square&labelColor=0f0d17)](https://github.com/getsops/sops)
 
-[![validate](https://github.com/saudk00/homelab/actions/workflows/validate.yaml/badge.svg)](https://github.com/saudk00/homelab/actions/workflows/validate.yaml) [![Renovate](https://img.shields.io/badge/Renovate-enabled-7c3aed?style=flat-square&logo=renovatebot&logoColor=white&labelColor=0f0d17)](https://github.com/saudk00/homelab/issues/50) [![Last commit](https://img.shields.io/github/last-commit/saudk00/homelab?style=flat-square&labelColor=0f0d17&color=7c3aed)](https://github.com/saudk00/homelab/commits/main) [![Stars](https://img.shields.io/github/stars/saudk00/homelab?style=flat-square&labelColor=0f0d17&color=7c3aed)](https://github.com/saudk00/homelab/stargazers)
+[![validate](https://github.com/saudk00/homelab/actions/workflows/validate.yaml/badge.svg)](https://github.com/saudk00/homelab/actions/workflows/validate.yaml) [![Renovate](https://img.shields.io/badge/Renovate-enabled-7c3aed?style=flat-square&logo=renovatebot&logoColor=white&labelColor=0f0d17)](https://github.com/saudk00/homelab/issues/50) [![Last commit](https://img.shields.io/github/last-commit/saudk00/homelab?style=flat-square&labelColor=0f0d17&color=7c3aed)](https://github.com/saudk00/homelab/commits/main)
 
 Five Lenovo mini PCs running Talos Linux, managed entirely from Git with Argo CD.<br>
 Cilium for networking, Longhorn for storage, Prometheus, Grafana and Loki for monitoring, Kyverno for policy.
 
 The whole cluster can be rebuilt from this repo. Running since November 29, 2026.
+
+**17 apps** deployed from Git · **default-deny** network policies on [10 namespaces](docs/adr/0015-default-deny-network-policies.md) · **86** Prometheus targets<br>
+full rebuild from Git [drilled on 2026-12-20](docs/drills/2026-12-20-lab-cutover.md) · etcd and volume [restores tested](docs/runbooks) · every outage has a [postmortem](docs/postmortems)
 
 </div>
 
@@ -30,17 +33,7 @@ The whole cluster can be rebuilt from this repo. Running since November 29, 2026
 
 ## How It Works
 
-Talos is installed once from `talos/`. Everything after that comes through Git.
-
-```
-pull request
-   ├─ GitHub Actions renders every app, validates schemas, runs Kyverno policies, validates Talos configs
-   └─ squash merge to main (protected: checks required, no direct pushes)
-         └─ Argo CD reconciles kubernetes/** onto the cluster
-               ├─ KSOPS decrypts SOPS + age secrets at sync time, so none are committed in plain text
-               ├─ Kyverno and Pod Security admission reject anything that breaks policy
-               └─ Prometheus and Alertmanager page a phone over Telegram when something drifts or breaks
-```
+Talos is installed once from `talos/`. Everything after that comes through Git: a pull request is validated by CI, squash-merged to a protected `main`, and reconciled onto the cluster by Argo CD. [How a change ships](#how-a-change-ships) shows the full path.
 
 Argo CD runs two ApplicationSets from `kubernetes/bootstrap/`. Each one generates an Application per directory, so a new workload is a new folder.
 
@@ -111,11 +104,9 @@ Screenshots from the live cluster, taken 2026-12-25.
 | node-3 | Control plane | i5-7500T | 16GB DDR4 | 256GB NVMe |
 | node-4 | Worker | i5-7500T | 16GB DDR4 | 256GB NVMe |
 | node-5 | Worker | i5-7500T | 16GB DDR4 | 256GB NVMe |
-| Workstation | Admin: `talosctl`, `kubectl`, talhelper | Ryzen 9, RTX 5080 | 128GB DDR5 | 4TB NVMe |
 | MikroTik hEX | Router: NAT, firewall and DHCP for the lab subnet | - | - | - |
-| Raspberry Pi 5 | Edge: VPN, uptime *(planned)* | Cortex-A76 | - | - |
 
-The cluster totals 20 cores and 80GB of RAM. Nodes are Lenovo ThinkCentre M910q mini PCs in a DeskPi RackMate T1 10" rack, wired to a TL-SG108E gigabit switch.
+The cluster totals 20 cores and 80GB of RAM. Nodes are Lenovo ThinkCentre M910q mini PCs in a DeskPi RackMate T1 10" rack, wired to a TL-SG108E gigabit switch. The cluster is administered from a separate workstation with `talosctl`, `kubectl` and talhelper.
 
 ---
 
@@ -181,7 +172,9 @@ homelab/
 
 ## Roadmap
 
-**Done**
+<details>
+<summary><b>Done</b> (16 items)</summary>
+
 - [x] Talos on 5 nodes, cluster bootstrapped (2026-11-29)
 - [x] Cilium with L2 LoadBalancer IPs, Argo CD app-of-apps with KSOPS
 - [x] Longhorn, CloudNativePG operator
@@ -199,9 +192,13 @@ homelab/
 - [x] Tailscale for remote access, with Blocky as DNS for personal devices
 - [x] Default-deny network policies with Cilium on every namespace except kube-system
 
+</details>
+
 **Next**
+- [ ] Talos 1.15 and Kubernetes 1.38
+- [ ] Router and Tailscale configuration in Git
 - [ ] Domain, cert-manager and Cloudflare Tunnel
-- [ ] Raspberry Pi 5: Tailscale, Uptime Kuma
+- [ ] Raspberry Pi 5: outside-in uptime monitoring
 - [ ] Go service with signed images and OpenTelemetry tracing
 - [ ] Resume site with live cluster stats
 - [ ] Argo Rollouts canary deployments, SLOs and error budgets
