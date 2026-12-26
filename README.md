@@ -50,15 +50,21 @@ Argo CD runs two ApplicationSets from `kubernetes/bootstrap/`. Each one generate
 
 ### Network
 
-[![network](docs/diagrams/network.drawio.png)](docs/diagrams/network.drawio.png?raw=1)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/network-dark.svg">
+  <img src="docs/diagrams/network-light.svg" alt="Network: internet, Cox gateway, MikroTik hEX, switch, Talos cluster, Blocky and the Tailscale subnet router">
+</picture>
 
-<sub>The lab sits behind its own router on a shared house network. Source: [network.drawio](docs/diagrams/network.drawio), opens in [draw.io](https://app.diagrams.net).</sub>
+<sub>The lab sits behind its own router on a shared house network. Nothing is port-forwarded: the lab-router pod dials out to Tailscale, and the hEX firewall drops the roommates' traffic.</sub>
 
 ### How a change ships
 
-[![gitops flow](docs/diagrams/gitops-flow.drawio.png)](docs/diagrams/gitops-flow.drawio.png?raw=1)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/gitops-flow-dark.svg">
+  <img src="docs/diagrams/gitops-flow-light.svg" alt="Change flow: pull request, GitHub Actions, main branch, Argo CD, admission, running apps, Telegram alerts">
+</picture>
 
-<sub>Source: [gitops-flow.drawio](docs/diagrams/gitops-flow.drawio)</sub>
+<sub>A change reaches the cluster only by merging to main. Rollback is a revert PR. Talos machine config is the one thing applied outside Argo CD.</sub>
 
 ---
 
@@ -142,7 +148,7 @@ homelab/
 ├── docs/
 │   ├── adr/                    # Architecture decision records
 │   ├── assets/                 # Photos and screenshots used in this README
-│   ├── diagrams/               # draw.io diagrams: editable source and PNG
+│   ├── diagrams/               # Architecture diagrams (SVG) and their source
 │   ├── postmortems/            # Incident write-ups
 │   ├── runbooks/               # Upgrades, Longhorn restore, etcd backup
 │   ├── bootstrap.md            # Bare metal to GitOps runbook
