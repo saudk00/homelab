@@ -30,6 +30,6 @@ The `tailscale` namespace enforces `privileged`. The router pod runs privileged 
 - Remote access depends on the cluster. If it is down, there is no way in until the Pi exists.
 - No public DNS fallback on the tailnet, on purpose: a second server would let ad domains through. If the cluster is down, switch Tailscale off on the device.
 - The workstation sets `--accept-dns=false` and leaves `--accept-routes` off, because it is already inside the lab subnet.
-- The tailnet policy file and DNS settings live in the Tailscale admin console, not in Git. Follow-up: manage them with Tailscale's GitOps workflow.
+- The tailnet policy file is in Git at `tailscale/policy.hujson`: a pull request tests it and a merge to main applies it. The DNS settings still live in the Tailscale admin console.
 - One router replica. A node failure interrupts access until the pod is rescheduled.
 - A full cluster rebuild registers new devices. The old `lab-router` and `tailscale-operator` entries have to be removed from the admin console.

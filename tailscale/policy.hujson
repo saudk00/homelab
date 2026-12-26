@@ -1,0 +1,35 @@
+// Tailnet policy for the homelab.
+// Managed from Git: edit this file, open a pull request, merge to apply.
+// Edits in the Tailscale admin console are overwritten by the next merge.
+{
+	// Tags used by the Tailscale Kubernetes operator and the devices it creates.
+	"tagOwners": {
+		"tag:k8s-operator": [],
+		"tag:k8s":          ["tag:k8s-operator"],
+	},
+
+	// The in-cluster subnet router (lab-router) may advertise the lab subnet
+	// without manual approval.
+	"autoApprovers": {
+		"routes": {
+			"192.168.10.0/24": ["tag:k8s"],
+		},
+	},
+
+	// Single-user tailnet: every device may reach every other device
+	// and the lab subnet.
+	"grants": [
+		{"src": ["*"], "dst": ["*"], "ip": ["*"]},
+	],
+
+	// Tailscale SSH: members may SSH into their own devices,
+	// with a re-authentication check.
+	"ssh": [
+		{
+			"action": "check",
+			"src":    ["autogroup:member"],
+			"dst":    ["autogroup:self"],
+			"users":  ["autogroup:nonroot", "root"],
+		},
+	],
+}

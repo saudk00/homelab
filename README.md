@@ -149,6 +149,7 @@ homelab/
 │   ├── infrastructure/         # Platform: Cilium, Argo CD, Longhorn, monitoring, policy, backups
 │   └── apps/                   # Workloads: Blocky
 ├── network/hex/                # MikroTik hEX config export, drift check and restore notes
+├── tailscale/                  # Tailnet policy file, tested on pull requests and applied on merge
 ├── scripts/                    # validate.sh, validate-talos.sh, talos-apply.sh, smoke-test.sh
 ├── talos/
 │   ├── talconfig.yaml          # Cluster definition: nodes, IPs, extensions
@@ -174,7 +175,7 @@ homelab/
 ## Roadmap
 
 <details>
-<summary><b>Done</b> (16 items)</summary>
+<summary><b>Done</b> (17 items)</summary>
 
 - [x] Talos on 5 nodes, cluster bootstrapped (2026-11-29)
 - [x] Cilium with L2 LoadBalancer IPs, Argo CD app-of-apps with KSOPS
@@ -192,12 +193,12 @@ homelab/
 - [x] Own router and a separate lab subnet, with a full rebuild from Git as a disaster-recovery drill (2026-12-20)
 - [x] Tailscale for remote access, with Blocky as DNS for personal devices
 - [x] Default-deny network policies with Cilium on every namespace except kube-system
+- [x] Router config and Tailscale policy in Git, with a drift check and a test-then-apply workflow
 
 </details>
 
 **Next**
 - [ ] Talos 1.15 and Kubernetes 1.38
-- [ ] Router and Tailscale configuration in Git
 - [ ] Domain, cert-manager and Cloudflare Tunnel
 - [ ] Raspberry Pi 5: outside-in uptime monitoring
 - [ ] Go service with signed images and OpenTelemetry tracing
